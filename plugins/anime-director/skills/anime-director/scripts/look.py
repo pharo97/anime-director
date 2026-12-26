@@ -6,6 +6,7 @@
   look.py last   clip.mp4 [--at 5.4] [--out last.png]     one frame, full size
   look.py joins  final.mp4 1.7 3.3 5.0       frame before and after each cut
   look.py board  out.jpg a.jpg b.jpg ... [--cols 2]
+  look.py palette out.jpg a.jpg b.jpg ... [--colors 8]    the main colours of each picture, with their codes
 """
 import argparse, subprocess, sys
 from pathlib import Path
@@ -58,6 +59,7 @@ def main():
     s = sub.add_parser("last"); s.add_argument("clip"); s.add_argument("--at", type=float); s.add_argument("--out")
     s = sub.add_parser("joins"); s.add_argument("clip"); s.add_argument("times", nargs="+", type=float); s.add_argument("--out")
     s = sub.add_parser("board"); s.add_argument("out"); s.add_argument("pics", nargs="+"); s.add_argument("--cols", type=int, default=2); s.add_argument("--width", type=int, default=900)
+    s = sub.add_parser("palette"); s.add_argument("out"); s.add_argument("pics", nargs="+"); s.add_argument("--colors", type=int, default=8)
     a = ap.parse_args()
 
     if a.c == "board":
@@ -69,6 +71,25 @@ def main():
         w, h = Image.open(a.out).size
         if not 0.42 <= w / h <= 2.4:
             print(f"careful: {w}x{h} is too long and thin for an order; change --cols")
+        return
+    if a.c == "palette":
+        L = []
+        for p in a.pics:
+            im = Image.open(p).convert("RGB"); im.thumbnail((420, 240))
+            q = im.quantize(96, method=Image.Quantize.MAXCOVERAGE); pal = q.getpalette()
+            al = [(n, np.array(pal[3 * i:3 * i + 3], float)) for n, i in q.getcolors() if n > im.width * im.height / 2000]
+            pick = [max(al, key=lambda x: x[0])[1]]           # most common first, then colours that stand apart
+            while len(pick) < min(a.colors, len(al)):
+                pick.append(max(al, key=lambda x: x[0] ** 0.25 * min(np.linalg.norm(x[1] - y) for y in pick))[1])
+            cols = [tuple(int(v) for v in c) for c in pick]
+            row = Image.new("RGB", (420 + 110 * a.colors, 240), "#111"); row.paste(im, (0, 0)); d = ImageDraw.Draw(row)
+            for n, c in enumerate(cols):
+                x = 424 + 110 * n
+                d.rectangle((x, 0, x + 104, 205), fill=c)
+                d.text((x + 6, 210), "#%02x%02x%02x" % c, fill="#fff", font=font(18))
+            L.append((row, None))
+            print(Path(p).name, *("#%02x%02x%02x" % c for c in cols))
+        grid(L, 1, a.out)
         return
     W, H, fps, dur = probe(a.clip)
     base = Path(a.clip)

@@ -13,14 +13,19 @@ Say in two or three sentences: they are the writer and director, the video model
 
 ## What to bring, best first
 
+When someone asks what you need, name all of these in short, faces and colours included. They get forgotten most and change the result most.
+
 1. **The story of one scene**, told like to a friend. What happens, how it feels, who wins, how it ends. Talking it in is fine.
 2. **A mock-up or drawing of each character.** Whole body, front and side, clear clothes. A rough one is good enough to start: it gets turned into a proper sheet for them to approve.
-3. **3 to 6 frames, or a clip, of the style and movement they love.** Ask what they love about each: the lines, the speed, the camera, the light?
-4. **The place:** photos, a drawing, or a description with left and right.
-5. **For powers:** a clip or picture, plus what it does, what it costs and what beats it.
-6. **Things that must never happen:** "never straight hair", "not bulky".
-7. **A budget**, and whether they'll post the video.
-8. **Sound:** a song they may use, voice ideas, sounds they like.
+3. **Their faces.** How this person looks calm, laughing, furious, shocked and hurt, and how far it may go: subtle or over the top. This becomes an expression sheet.
+4. **Drawing style they love:** 3 to 6 frames, or a clip. Ask what they love about each: the lines, the eyes, the shadows, the speed, the camera?
+5. **Colours and mood:** bright, dusty, dark, neon, and how it changes when things turn. If they aren't sure, bring two or three researched directions to choose from.
+6. **The place:** photos, a drawing, or a description with left and right.
+7. **For powers:** a clip or picture, plus what it does, what it costs and what beats it.
+8. **Things that must never happen:** "never straight hair", "not bulky".
+9. **Practical:** budget, whether they'll post the video, a song they may use, voice ideas.
+
+The full list of questions is `assets/project-brief.md` in the `anime-director` skill. Ask two or three at a time.
 
 If something is missing, it isn't a blocker. Offer research (references) or an image model (sheets).
 
@@ -29,9 +34,9 @@ If something is missing, it isn't a blocker. Offer research (references) or an i
 Suggest this unless they have a clear plan:
 
 1. One scene, 5 to 8 seconds, two characters, one place, one strong moment.
-2. Turn the mock-ups into sheets. They say yes to each.
-3. Build the style board together.
-4. Show the scene card, the sheets and the price. They say yes.
+2. Turn the mock-ups into a body sheet and an expression sheet. They say yes to each.
+3. Build the style board and the colour and mood board together.
+4. Go through the checklist, then show the scene card, the sheets and the price. They say yes.
 5. Order one clip. At December 2026 draft prices, 8 seconds is about $0.53.
 6. Look at it together and ask: "Is this the style?" If not, change the pictures first.
 7. When they love it, lock it. Its frames become the look for everything after.

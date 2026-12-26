@@ -2,11 +2,13 @@
 
 **What happens:** two or three sentences.
 **Feeling:**
+**Colours and mood:**
 **Just before:**            **Just after:**
 
-**Who is here:** name (side of the screen, clothes and wounds right now)
+**Follows:** scene __, and its last frame is in the pictures
+**Who is here:** name (side of the screen, clothes and wounds right now, face and mood)
 **Who is not here:**
-**Place and light:**
+**Place, damage and light:**
 
 | Shot | Time | From where | What we see |
 |---|---|---|---|

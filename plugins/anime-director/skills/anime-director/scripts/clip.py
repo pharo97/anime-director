@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Check, order and fetch one video clip.
 
-  clip.py new   clips/s01                 make an empty clip folder
-  clip.py check clips/s01                 check everything, make confirm_sheet.jpg, print price + code (free)
-  clip.py send  clips/s01 --code ABC123   place the order (costs money; only after the user said yes)
+  clip.py new   clips/s01                 make an empty clip folder (the opening)
+  clip.py new   clips/s02 --after clips/s01 [--at 5.4]
+                                          start the next clip: carries over clothes, injuries, props and damage,
+                                          and saves the last frame you kept as previous.png
+  clip.py check clips/s02                 check everything, make confirm_sheet.jpg and checklist.md, print price + code (free)
+  clip.py send  clips/s02 --code ABC123   place the order (costs money; only after every box is ticked and the user said yes)
   clip.py fetch clips/s01                 wait, download, remove the sound -> clip.mp4
 
 Key: environment variable FAL_KEY, or --key-file FILE (first line = the key). --no-key if your network adds the key itself.
@@ -16,8 +19,26 @@ MODELS = {"reference": "kling/v4.5-preview/reference-to-video", "start_frame": "
 PRICE = {"480p": 0.066, "1080p": 0.246}          # US dollars per second, December 2026. Check the model page.
 PARTS = ["YOUR JOB", "DRAWING STYLE", "MOTION", "STORY", "WHO IS WHERE", "PLACE", "SHOTS", "HANDS AND BODIES", "CONTINUITY", "PEOPLE", "FRAME", "AUDIO"]
 RISKY = ["photoreal", "realistic", "3d render", "cgi", "glossy", "volumetric", "subsurface", "gradient", "unreal engine", "cinematic"]
+ROLES = ("style", "look", "character", "place", "effect", "movement", "impact", "previous", "other")
+CARRIED = ("clothes", "injuries", "holding")      # must match the clip before, unless the story changed them
+PERSON = CARRIED + ("side", "mood")
+PLACE = ("name", "damage", "light", "others")     # others = background people: who, where, how scared
 TEMPLATE = {"scene": "", "seconds": 8, "model": "reference", "resolution": "480p", "aspect_ratio": "16:9",
-            "people": ["NAME"], "images": [{"file": "../../style/board.jpg", "what": "style board"}]}
+            "follows": "opening", "people": ["NAME"],
+            "images": [{"file": "../../style/board.jpg", "role": "style", "what": "style board"},
+                       {"file": "../../characters/name.jpg", "role": "character", "who": "NAME", "what": "NAME, sheet"}],
+            "now": {"NAME": dict.fromkeys(PERSON, "")}, "place": dict.fromkeys(PLACE, ""),
+            "happens": {}, "explained": {}}
+EYES = ["Faces, hair and build match the sheets, and the user approved every sheet",
+        "Clothes in the pictures match the list above, down to tears and dirt",
+        "Injuries and blood are on the correct side, and none have healed",
+        "Props are in the correct hand",
+        "The room shows the damage listed above, and the light fits",
+        "The first shot carries on from the clip before: same sides, same direction, same moment (or this is the opening)",
+        "Everyone who should be here is here, background people included, and nobody extra",
+        "The expressions and the mood fit this moment of the story",
+        "Drawing style and colours match the approved look; nothing looks 3D",
+        "The pictures and the words agree everywhere"]
 
 
 def die(msg):
@@ -33,7 +54,7 @@ def load(folder):
         die(f"{e.filename} is missing. Run: clip.py new {folder}")
     except json.JSONDecodeError as e:
         die(f"clip.json is not valid: {e}")
-    c = {**TEMPLATE, **c}
+    c = {**TEMPLATE, "follows": "", "now": {}, "place": {}, **c}
     if c["model"] not in MODELS:
         die("model in clip.json must be 'reference' or 'start_frame'")
     if c["resolution"] not in PRICE:
@@ -46,7 +67,7 @@ def load(folder):
 
 
 def code(c, p, files):
-    h = hashlib.sha256(json.dumps([c["seconds"], c["model"], c["resolution"], c["aspect_ratio"], p]).encode())
+    h = hashlib.sha256((json.dumps(c, sort_keys=True) + p).encode())
     for f in files:
         h.update(f.read_bytes())
     return h.hexdigest()[:6].upper()
@@ -54,6 +75,141 @@ def code(c, p, files):
 
 def price(c):
     return c["seconds"] * PRICE[c["resolution"]]
+
+
+def same(a, b):
+    return " ".join(str(a).lower().split()).strip(" .") == " ".join(str(b).lower().split()).strip(" .")
+
+
+def after(folder, seen=()):
+    """How everyone and every place looks when this clip ends: {"people": {...}, "places": {...}, "last": place}."""
+    folder = Path(folder).resolve()
+    if folder in seen:
+        die("the clips follow each other in a circle; check 'follows' in " + str(folder / "clip.json"))
+    f = folder / "clip.json"
+    if not f.is_file():
+        die(f"'follows' points to {folder}, but there is no clip.json there")
+    try:
+        c = json.loads(f.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        die(f"{f} is not valid: {e}")
+    st = {"people": {}, "places": {}, "last": ""}
+    if c.get("follows") not in (None, "", "opening"):
+        st = after(folder / c["follows"], seen + (folder,))
+    for who, v in c.get("now", {}).items():
+        st["people"][who] = {**st["people"].get(who, {}), **v}
+    pl = c.get("place", {})
+    st["last"] = pl.get("name", "")
+    st["places"][st["last"].lower()] = dict(pl)
+    for k, v in c.get("happens", {}).items():
+        who, _, what = k.rpartition(".")
+        (st["places"][st["last"].lower()] if who == "place" else st["people"].setdefault(who, {}))[what] = v
+    return st
+
+
+def check_story(folder, c, p):
+    """Continuity: is the state filled in, and does it follow from the clip before?"""
+    bad, warn, ok = [], [], []
+    roles = [i.get("role", "") for i in c["images"]]
+    for n, i in enumerate(c["images"], 1):
+        if i.get("role") not in ROLES:
+            bad.append(f"Image {n} needs a role: {', '.join(ROLES)}")
+        if i.get("role") == "character" and i.get("who") not in c["people"]:
+            bad.append(f"Image {n} is a character sheet; 'who' must be one of the people in this clip")
+    if c["model"] == "reference":
+        if not {"style", "look"} & set(roles):
+            bad.append("no style or look picture; without one the drawing drifts to 3D")
+        for who in c["people"]:
+            if not any(i.get("role") == "character" and i.get("who") == who for i in c["images"]):
+                bad.append(f"{who} has no character sheet in this order")
+        if "place" not in roles:
+            warn.append("no picture of the place; the model will invent the room")
+    for who in c["people"]:
+        for k in PERSON:
+            if not str(c["now"].get(who, {}).get(k, "")).strip():
+                bad.append(f"now.{who}.{k} is empty; write how it is at the start of this clip ('none' is fine)")
+    for k in PLACE:
+        if not str(c["place"].get(k, "")).strip():
+            bad.append(f"place.{k} is empty ('none' is fine)")
+    for k in c["happens"]:
+        who, _, what = k.rpartition(".")
+        if not (who == "place" and what in PLACE[1:] or who in c["people"] and what in PERSON):
+            bad.append(f"happens: '{k}' should look like NAME.injuries or place.damage")
+    m = re.search(r"(?ms)^CONTINUITY\b(.*?)(?=^(?:PEOPLE|FRAME|AUDIO|SHOTS|HANDS AND BODIES)\b|\Z)", p)
+    if not m:
+        bad.append("the part 'CONTINUITY' is missing")
+    else:
+        for who in c["people"]:
+            if not re.search(rf"\b{re.escape(who)}\b", m[1]):
+                bad.append(f"CONTINUITY says nothing about {who}'s clothes and injuries")
+    if not bad:
+        ok.append("Every person has a sheet, and clothes, injuries, props, side and mood are written down")
+
+    if c["follows"] in (None, ""):
+        bad.append("'follows' is empty; write the clip before this one, like \"../s01\", or \"opening\"")
+    elif c["follows"] == "opening":
+        me = Path(folder).resolve()
+        others = [o.parent.name for o in me.parent.glob("*/clip.json") if o.parent.name < me.name]
+        if others:
+            warn.append(f"this is marked as the opening, but there are earlier clips ({', '.join(sorted(others)[:4])}); does it follow one of them?")
+        ok.append("Opening scene, so there is no clip before it")
+    else:
+        if "previous" not in roles:
+            bad.append("no picture from the clip before; add its last frame with role 'previous' (clip.py new ... --after does it)")
+        else:
+            ok.append("A shot from the clip before is in the order")
+        st, n0 = after(Path(folder) / c["follows"], (Path(folder).resolve(),)), len(bad)
+        for who in c["people"]:
+            old = st["people"].get(who)
+            if not old:
+                warn.append(f"{who} is new here; does the story bring them in?")
+                continue
+            for k in CARRIED:
+                if old.get(k) and not same(old[k], c["now"].get(who, {}).get(k, "")) and not c["explained"].get(f"{who}.{k}"):
+                    bad.append(f"{who}'s {k} changed: '{old[k]}' before, '{c['now'].get(who, {}).get(k, '')}' now. Fix it, or give the story reason in explained")
+            if old.get("side") and not same(old["side"], c["now"].get(who, {}).get("side", "")):
+                warn.append(f"{who} was on the {old['side']}, now {c['now'].get(who, {}).get('side', '')}; show the swap or keep the side")
+        old = st["places"].get(str(c["place"].get("name", "")).lower())
+        if old:
+            if old.get("damage") and not same(old["damage"], c["place"].get("damage", "")) and not c["explained"].get("place.damage"):
+                bad.append(f"the damage in {c['place']['name']} changed: '{old['damage']}' before, '{c['place'].get('damage', '')}' now. Fix it, or give the story reason in explained")
+            for k in ("light", "others"):
+                if old.get(k) and not same(old[k], c["place"].get(k, "")):
+                    warn.append(f"{k} in {c['place']['name']}: '{old[k]}' before, '{c['place'].get(k, '')}' now")
+        else:
+            warn.append(f"new place: from {st['last'] or 'nowhere'} to {c['place'].get('name', '')}; does the story show how they got there?")
+        gone = [w for w in st["people"] if w not in c["people"]]
+        if gone:
+            warn.append(f"not in this clip: {', '.join(gone)}. Say in WHO IS WHERE where they are")
+        if len(bad) == n0:
+            ok.append("Clothes, injuries, props and damage follow from the clip before")
+    return bad, warn, ok
+
+
+def checklist(folder, c, k, ok, warn):
+    f = folder / "checklist.md"
+    if f.exists() and f"code {k}" in f.read_text(encoding="utf-8"):
+        return f                                   # nothing changed since: keep the ticks
+    L = [f"# Checklist for {folder.name}, code {k}", "", "## Checked by the tool", ""] + [f"- [x] {o}" for o in ok]
+    L += ["", "## How things are when this clip starts", ""]
+    L += [f"- **{w}:** " + "; ".join(f"{x}: {c['now'][w][x]}" for x in PERSON) for w in c["people"]]
+    L += ["- **Place:** " + "; ".join(f"{x}: {c['place'][x]}" for x in PLACE)]
+    L += [f"- **Changed on purpose, {a}:** {b}" for a, b in c["explained"].items()]
+    L += [f"- **During this clip, {a}:** {b}" for a, b in c["happens"].items()]
+    if warn:
+        L += ["", "## Worth a look", ""] + [f"- {w}" for w in warn]
+    L += ["", "## Look at the pictures and the words, then tick", "", "Leave a box empty if it isn't true, fix it, and check again.", ""]
+    L += [f"- [ ] {e}" for e in EYES]
+    f.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return f
+
+
+def unticked(folder, k):
+    f = folder / "checklist.md"
+    t = f.read_text(encoding="utf-8") if f.exists() else ""
+    if f"code {k}" not in t:
+        return EYES
+    return [e for e in EYES if not re.search(r"(?mi)^- \[x\] " + re.escape(e) + r"\s*$", t)]
 
 
 def check_pictures(c, files):
@@ -154,29 +310,68 @@ def confirm_sheet(folder, c, files):
     return out
 
 
+def carry_over(a, f):
+    """clip.json for the clip that follows another one."""
+    prev = Path(a.after)
+    st, old = after(prev), json.loads((prev / "clip.json").read_text(encoding="utf-8"))
+    rel = lambda x: Path(os.path.relpath((prev / x).resolve(), f.resolve())).as_posix()
+    c = {**TEMPLATE, **{k: old[k] for k in ("model", "resolution", "aspect_ratio", "people") if k in old}}
+    c["follows"] = Path(os.path.relpath(prev.resolve(), f.resolve())).as_posix()
+    c["now"] = {w: {**dict.fromkeys(PERSON, ""), **st["people"].get(w, {}), "mood": ""} for w in c["people"]}
+    c["place"] = {**dict.fromkeys(PLACE, ""), **st["places"].get(st["last"].lower(), {})}
+    c["images"] = [{**i, "file": rel(i["file"])} for i in old["images"] if i.get("role") in ("style", "look", "character", "place")]
+    pic, clip = f / "previous.png", prev / "clip.mp4"
+    if clip.is_file():
+        cmd = [sys.executable, str(Path(__file__).with_name("look.py")), "last", str(clip), "--out", str(pic)]
+        if subprocess.run(cmd + (["--at", str(a.at)] if a.at is not None else [])).returncode:
+            die("couldn't save the last frame of " + str(clip))
+    else:
+        print(f"no {clip} yet: save the last frame you kept as {pic} yourself")
+    c["images"].append({"file": "previous.png", "role": "previous", "what": "last frame of " + prev.name})
+    return c
+
+
 def cmd_new(a):
     f = Path(a.folder)
+    if a.after and (f / "clip.json").exists():
+        die(f"{f} already has a clip.json; nothing was changed")
     f.mkdir(parents=True, exist_ok=True)
-    for name, text in (("clip.json", json.dumps(TEMPLATE, indent=2)), ("prompt.txt", "")):
+    c = carry_over(a, f) if a.after else TEMPLATE
+    for name, text in (("clip.json", json.dumps(c, indent=2, ensure_ascii=False)), ("prompt.txt", "")):
         if not (f / name).exists():
             (f / name).write_text(text, encoding="utf-8")
     print("made", f, "- fill in clip.json and prompt.txt")
+    if a.after:
+        print("carried over:", "; ".join(f"{w}: {v['clothes']} / {v['injuries']} / holding {v['holding']}" for w, v in c["now"].items()))
+        print("place:", c["place"]["name"], "/", c["place"]["damage"])
+        print("Compare this with the frames that really came back, and correct 'happens' in the clip before if the drawing went another way.")
 
 
 def cmd_check(a):
     folder, c, p, files = load(a.folder)
     b1, w1 = check_prompt(c, p)
     b2, w2 = check_pictures(c, files)
-    for w in w1 + w2:
+    b3, w3, ok = check_story(folder, c, p)
+    for w in w1 + w2 + w3:
         print("look at:", w)
-    for b in b1 + b2:
+    for b in b1 + b2 + b3:
         print("FIX:", b)
-    if b1 or b2:
+    if b1 or b2 or b3:
         sys.exit(1)
+    k = code(c, p, files)
+    ok += ["Prompt parts, shot times, picture lines and picture sizes are right"]
+    for o in ok:
+        print("OK:", o)
     print("picture sheet:", confirm_sheet(folder, c, files))
+    print("checklist:", checklist(folder, c, k, ok, w1 + w2 + w3))
+    left = unticked(folder, k)
+    for e in left:
+        print("[ ]", e)
     print(f"{c['seconds']} seconds at {c['resolution']} = ${price(c):.2f}")
-    print("Show the user the scene card, the picture sheet and the price. After a clear yes:")
-    print(f"code {code(c, p, files)}")
+    if left:
+        print("Look at every picture, tick each box in checklist.md that is true, and fix the rest. The order is refused while a box is empty.")
+    print("Then show the user the scene card, the picture sheet, the checklist in short and the price. After a clear yes:")
+    print(f"code {k}")
 
 
 def key(a):
@@ -210,10 +405,14 @@ def cmd_send(a):
     folder, c, p, files = load(a.folder)
     b1, _ = check_prompt(c, p)
     b2, _ = check_pictures(c, files)
-    if b1 or b2:
+    b3, _, _ = check_story(folder, c, p)
+    if b1 or b2 or b3:
         die("the check fails. Run: clip.py check " + str(folder))
     if a.code.upper() != code(c, p, files):
         die("wrong code. Something changed since the check, or it was never run. Check again and ask the user again.")
+    left = unticked(folder, code(c, p, files))
+    if left:
+        die("the checklist isn't finished:\n  [ ] " + "\n  [ ] ".join(left))
     if (folder / "order.json").exists() and not a.again:
         die("this clip was already ordered. Use fetch, or make a new clip folder. (--again orders and pays a second time)")
     k = key(a)
@@ -273,6 +472,9 @@ def main():
         s = sub.add_parser(n)
         s.add_argument("folder")
         s.set_defaults(f=f)
+        if n == "new":
+            s.add_argument("--after", help="the clip this one follows")
+            s.add_argument("--at", type=float, help="second in that clip where the cut ends")
         if n in ("send", "fetch"):
             s.add_argument("--key-file")
             s.add_argument("--no-key", action="store_true")

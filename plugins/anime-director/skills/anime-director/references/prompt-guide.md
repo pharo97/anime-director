@@ -24,10 +24,10 @@ Prompts that worked ran 5,000 to 10,000 characters. Very short ones lost the loo
 4. **Image lines**, one per picture: `Image 3 = MIRA, her sheet. Take: face, hair, body, clothes. Ignore: the text.`
 5. **STORY:** 2 or 3 sentences with the feeling and why it matters
 6. **WHO IS WHERE:** sides, distance, who faces whom, who is not here
-7. **PLACE:** where exactly, light, state of damage
+7. **PLACE:** where exactly, light, colours and mood, state of damage
 8. **SHOTS, N seconds in total**
 9. **HANDS AND BODIES** (fixed, plus who holds what)
-10. **CONTINUITY:** clothes, injuries, props for each person
+10. **CONTINUITY:** clothes, injuries, props for each person, copied from `now` in `clip.json`
 11. **PEOPLE:** the headcount
 12. **FRAME** (fixed)
 13. **AUDIO** (fixed, plus natural sounds)
@@ -63,7 +63,7 @@ AUDIO: no music, no spoken words. Only natural sounds:
 
 ## 4. Full example: a fight
 
-Original characters, 8 seconds, 8 pictures. This text passes the checker.
+Original characters, 8 seconds, 8 pictures. With the pictures and the state filled in, this text passes the checker.
 
 ```
 2D animation, 30 frames per second. YOUR JOB: you are the animation director and lead key animator of a top Japanese action TV series. We are the writers: the images and notes only tell you who the people are, where they stand, what they wear, the light and what happens. Do not copy, trace, pan over or move our images. Redraw everything from zero in your own full anime style, choose the poses, the in-betweens and the most exciting way to draw each moment.

@@ -14,7 +14,9 @@ Don't ask it to copy your pictures. Show it who and where, tell it what happens 
 |---|---|---|
 | **The story** | "He's proud of his mixtape. The big guy pulls out the earbud and crushes it. Dead silent. Then it kicks off." | "Two guys fight." |
 | **Characters** | Whole body, front and side, clear clothes, one style | One small face, or three pictures that don't match |
+| **Faces** | How they look calm, laughing, furious, hurt. Subtle or over the top? | "Just angry" |
 | **Style** | 3 to 6 sharp frames, or a clip, and what you love about it | "Make it look sick" |
+| **Colours and mood** | "Warm and dusty at first. In the fight: dark, purple, one white light." | "Nice colours" |
 | **Place** | A bright, clear picture, plus what's left and right | A dark, blurry photo |
 | **Powers** | A clip or picture, what it does, what it costs, what beats it | "He has fire powers" |
 | **Nevers** | "Never straight hair. Not too jacked. Same height." | Finding out after you've paid |
@@ -24,13 +26,13 @@ Missing something? Say so. Your assistant (Claude or Codex) can research referen
 ## How a scene gets made
 
 1. **You tell the scene.** Talk like you'd tell a friend.
-2. **Your assistant makes the character sheets** from your mock-ups. You approve them.
-3. **Your assistant collects references** for the style, the moves and the powers. No reference? It looks things up first.
-4. **You get the scene card:** the shots, the sheets and the price.
-5. **You say yes.** Nothing is ordered before that.
+2. **Your assistant makes the character sheets** from your mock-ups: body, clothes and faces. You approve them.
+3. **Your assistant collects references** for the drawing style, the colours, the mood, the moves and the powers. No reference? It looks things up first.
+4. **It runs a checklist.** Same clothes, same wounds, same broken window as the scene before? Right faces, right mood? If not, it can't order.
+5. **You get the scene card:** the shots, the sheets and the price. Nothing is ordered before you say yes.
 6. **One clip comes back.** Your assistant checks it frame by frame and shows you.
 7. **You give notes.** What you love gets locked and stays.
-8. **Next scene**, starting from the last frame.
+8. **Next scene.** The last shot always goes into the next order, so the story carries on.
 9. **When the picture is done:** voices, sounds, music, colour.
 
 ## Start small

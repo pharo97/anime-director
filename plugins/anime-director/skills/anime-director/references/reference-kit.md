@@ -34,7 +34,7 @@ Ask the user for a mock-up first. If they have one, it is the truth: hair, build
 A good sheet has:
 - **the full body**, front, side and back. Heads-only sheets make bodies drift and grow muscles
 - the head from the front, side and three-quarter
-- 3 or 4 expressions the scene needs
+- 3 or 4 heads with the expressions used most; the rest go on an expression sheet
 - close-ups of things that must stay right: an earring, a tattoo, a watch and which wrist it's on
 - plain light background, flat colours, the same drawing style as the film
 - height next to the other characters
@@ -44,7 +44,11 @@ Write a short lock beside each sheet: "Short curly hair, never straight. Slim, n
 
 Make new versions when the character changes: torn shirt, wounded, powered up. An old sheet pulls the character back to clean clothes.
 
-To create a sheet, use any image model with the brief in `assets/character-sheet-brief.md`. Show it and get a yes before it goes near a video order. Fix sheets while they cost cents.
+**Expression sheet.** One per main character: 6 to 9 heads, same angle and size, each labelled in your notes, not on the picture. Cover calm, amused, smug, angry, furious, shocked, hurt, exhausted, plus the one face that is only theirs. Ask how *this* person gets angry: does the jaw lock, or do the eyes go wide? How far may it go: subtle, or full comedy with blank eyes and a giant mouth? In an order, crop the two or three faces this scene needs next to the body sheet, so it still counts as one picture.
+
+**When the mock-up is thin,** ask for what's missing instead of inventing it: back of the outfit, shoes, hair from the side, height next to the others, which side the watch or scar is on. If the user doesn't know, draft two options and let them pick.
+
+To create either sheet, use any image model with the briefs in `assets/character-sheet-brief.md`. Show it and get a yes before it goes near a video order. Fix sheets while they cost cents.
 
 ## 3. Places and damage
 
@@ -57,6 +61,14 @@ Avoid empty, murky or blurred places. The model fills them with smooth 3D fog.
 ## 4. Style and look boards
 
 **Style board:** 4 to 8 frames with bold ink, hard shadows, strong colour and clear action. Mix faces, bodies in motion and effects. Pick frames for how they are drawn, not for who is in them.
+
+**Style notes.** Before the board, write down what you see in the user's favourites, so it isn't just "anime": how thick the line is, how many shadow steps, how big the blacks are, how eyes and hair are drawn, how backgrounds are painted, how bright or dusty the colours are. Show the user and ask what they love most.
+
+**Colour and mood board.** One row per mood in the story, such as calm day, tension, fight, dream, aftermath: a frame or two, the main colours and the light. `look.py palette` pulls the colours with their codes. Put the codes and one line of feeling in the bible, and name the mood in each prompt: "cold blue shadows, one hot red light, everything else drained".
+
+```bash
+python scripts/look.py palette style/colours.jpg calm.jpg fight.jpg dream.jpg
+```
 
 **Movement board:** consecutive frames from a good fight, dance or run, in order. Helps with choreography.
 

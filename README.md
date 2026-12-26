@@ -51,11 +51,22 @@ It asks for your story, characters and style, then walks you through one short c
 ## How it works
 
 1. You tell the scene.
-2. It builds character sheets and collects references. You approve them.
-3. You see the shots, the sheets and the price.
-4. **You say yes.** Nothing is ordered before that.
-5. One clip comes back. It checks the frames, and you give notes.
-6. What you love gets locked. Then sound, music and the final cut.
+2. It asks for mock-ups, faces, drawing style, colours and moods. What you don't have, it researches.
+3. It builds character sheets, expression sheets and style boards. You approve them.
+4. It runs the checklist below.
+5. You see the shots, the sheets and the price. **You say yes.** Nothing is ordered before that.
+6. One clip comes back. It checks the frames, and you give notes.
+7. What you love gets locked. Then sound, music and the final cut.
+
+## The checklist before every order
+
+The order is refused until all of this is right:
+
+- A shot from the scene before is in the order, so the story carries on
+- Clothes, injuries, props and room damage match how the last scene ended, unless the story explains the change
+- Everyone has a character sheet, and there's a style picture
+- Your assistant has looked at every picture and ticked off faces, wound sides, expressions, mood, colours and background people
+- You've said yes to this exact version. Change anything, and it asks again
 
 ## What you need
 

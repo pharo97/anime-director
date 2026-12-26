@@ -7,10 +7,17 @@ One paragraph. Then one line per scene.
 
 ## Look
 What we want, in plain words. Approved look frames: `style/...`
+- Line, shadow, blacks:
+- Eyes, hair, faces:
+- Backgrounds:
+
+| Mood | When we use it | Main colours (codes) | Light |
+|---|---|---|---|
 
 ## Characters
 ### NAME
-- Sheet: `characters/...`
+- Sheet: `characters/...`   Expression sheet: `characters/...`
+- Their faces: how they get angry, laugh, hurt. How far it may go:
 - Hair, face, skin, build, height next to the others:
 - Clothes and small things (which side, which wrist):
 - Way of moving and talking:

@@ -18,11 +18,12 @@ If the user is new or unsure what to bring, use the `anime-tutorial` skill first
 
 Do these in order. Steps 1 to 5 are free or nearly free. Step 6 is where money goes.
 
+0. **Intake, once per project.** Before the first scene, go through `assets/project-brief.md` with the user: mock-ups, faces, drawing style, colours, moods, movement, powers, places, nevers. Ask in small batches, not all at once. What they don't have, you research or draft for approval.
 1. **Story.** Get the scene in the user's own words. Write it back in a few lines: what happens, how it feels, what came just before, what comes just after. The user's story wins; offer ideas, don't slip them in.
-2. **Characters and mock-ups.** Every person on screen needs an approved sheet. If the user has a mock-up, it leads, always. Read `references/reference-kit.md`.
-3. **References and research.** Collect real pictures for the drawing style, the movement, the place and each power or effect in this scene. Where the user has none, research it, don't guess: read `references/research.md`.
+2. **Characters and mock-ups.** Every person on screen needs an approved sheet. If the user has a mock-up, it leads, always. Each main character also needs an **expression sheet**. Read `references/reference-kit.md`.
+3. **References and research.** Collect real pictures for the drawing style, the movement, the place and each power or effect in this scene. Line, colouring and mood are researched too, not only powers. Where the user has none, research it, don't guess: read `references/research.md`.
 4. **Shot plan and prompt.** Write the shots, then the prompt. Read `references/prompt-guide.md` every time, and `references/directing.md` for fights, powers, impact frames, comedy or acting.
-5. **Confirm.** Run the checker, then show the user the scene card and the picture sheet, with the price. Wait for a clear yes. See "The confirm step" below.
+5. **Checklist, then confirm.** Run the checker, look at every picture, tick the checklist, then show the user the scene card and the picture sheet, with the price. Wait for a clear yes. See "The confirm step" below.
 6. **Order one clip**, at the draft size.
 7. **Look before showing.** Go through the frames (every second or third one, and every one during contact). Say plainly what works, what doesn't and what you couldn't check. See "Checking a clip" below.
 8. **Cut it in and lock it.** Send one joined video in story order, never loose clips. Record what the user locked in the bible. The last frame of this clip becomes a reference for the next one.
@@ -52,18 +53,32 @@ Before planning many scenes, make **one cheap look test**: 5 to 8 seconds, two c
 
 Never order from a description alone. The user has to see what the animator will get.
 
-Prepare the clip folder, then run:
+Start the clip from the one before it, fill it in, then check:
 
 ```bash
-python scripts/clip.py check clips/s01
+python scripts/clip.py new clips/s02 --after clips/s01 --at 5.4   # --at: where the cut ends in s01
+python scripts/clip.py check clips/s02
 ```
 
-It checks the pictures and the prompt, prints the price and writes `confirm_sheet.jpg` with every picture numbered as the model will see it. Look at that sheet yourself first: are these the right people, clothes, damage and light, and do the pictures agree with the words?
+`--after` carries clothes, injuries, props, sides and room damage forward, and puts **the last frame you kept into the order**. Every clip except the opening must have that frame. See `references/continuity.md` for the fields.
+
+`check` refuses the order when:
+- the shot from the clip before is missing
+- someone has no character sheet, or there's no style or look picture
+- clothes, injuries, props, side, mood, light or room damage aren't written down
+- **clothes, injuries, props or damage don't match how the last clip ended**, and no story reason is given
+
+If all that passes, it prints the price and writes two files:
+- `confirm_sheet.jpg`: every picture, numbered as the model will see it
+- `checklist.md`: ten things only eyes can judge, such as faces, wound sides, expressions, mood and colours
+
+Open every picture and tick only what is true. An empty box blocks the order. Don't tick in bulk to get past it: these are exactly the mistakes that cost us paid clips.
 
 Then show the user, briefly:
 
 - the scene card (`assets/scene-card.md`): story, shots with times, who is where, clothes and injuries
 - the character and reference sheet (`confirm_sheet.jpg`)
+- the checklist in one or two lines: "Follows scene 1. KOJI still has the torn knee and bruise, wall still cracked."
 - anything you are unsure about
 - the price and what is left in the budget
 
@@ -87,10 +102,12 @@ If scripts can't run here, or the user prefers Kling's own app, hand over the pr
 ```bash
 python scripts/look.py sheet clips/s01/clip.mp4          # numbered frames to look through
 python scripts/look.py motion clips/s01/clip.mp4         # how many new drawings per second
-python scripts/look.py last clips/s01/clip.mp4 --at 5.4  # save a frame as the next clip's start
+python scripts/look.py last clips/s01/clip.mp4 --at 5.4  # save one full-size frame
 ```
 
 Look for: soft round 3D bodies, melted hands, an arm joined to the wrong shoulder, someone appearing from nowhere, wrong hair or clothes, healed injuries, swapped sides, sliding feet, and the picture grid showing in the first half second (trim it).
+
+Then make the ledger true: if the clip shows a cut lip nobody planned, or lost a sleeve, write it in that clip's `happens`, so the next clip starts from what the audience really saw. (That changes the clip's code, which doesn't matter once it's ordered.)
 
 Write down usable parts by time. A clip rarely works whole; five good seconds out of eight is a good result. If it fails, say so and find out why before spending again: `references/troubleshooting.md` lists the causes we found. When a clip suddenly looks worse than an earlier one, compare the two orders, pictures first, instead of stacking new rules onto the prompt.
 
@@ -106,6 +123,7 @@ These are defaults. The user can change any of them.
 - **The user's own picture or video leads.** Never swap in your own version of something they gave you.
 - **Loved shots are locked.** Don't regenerate or "improve" them.
 - **Injuries, torn clothes and wreckage add up** and never reset by themselves.
+- **Every order carries a shot from the scene before it**, except the opening.
 - **People in the background stay in the story.** Say where they are and how they react.
 - **If a frame is removed, the sound and captions move with it.**
 - **No surprises.** Don't add story, holds, zooms or pans nobody asked for.
