@@ -22,13 +22,51 @@ Do these in order. Steps 1 to 5 are free or nearly free. Step 6 is where money g
 1. **Story.** Get the scene in the user's own words. Write it back in a few lines: what happens, how it feels, what came just before, what comes just after. The user's story wins; offer ideas, don't slip them in.
 2. **Characters and mock-ups.** Every person on screen needs an approved sheet. If the user has a mock-up, it leads, always. Each main character also needs an **expression sheet**. Read `references/reference-kit.md`.
 3. **References and research.** Collect real pictures for the drawing style, the movement, the place and each power or effect in this scene. Line, colouring and mood are researched too, not only powers. Where the user has none, research it, don't guess: read `references/research.md`.
-4. **Shot plan and prompt.** Write the shots, then the prompt. Read `references/prompt-guide.md` every time, and `references/directing.md` for fights, powers, impact frames, comedy or acting.
+4. **Shot plan and prompt.** Write the shots, then the prompt. Every prompt runs **Style → Fighters/Anchors → Location → Timed Beats → Audio**, and the checker refuses any other order. Read `references/prompt-guide.md` every time, `references/directing.md` for fights, powers, comedy or acting, and the technique skills this scene needs (next section).
 5. **Checklist, then confirm.** Run the checker, look at every picture, tick the checklist, then show the user the scene card and the picture sheet, with the price. Wait for a clear yes. See "The confirm step" below.
 6. **Order one clip**, at the draft size.
 7. **Look before showing.** Go through the frames (every second or third one, and every one during contact). Say plainly what works, what doesn't and what you couldn't check. See "Checking a clip" below.
 8. **Cut it in and lock it.** Send one joined video in story order, never loose clips. Record what the user locked in the bible. The last frame of this clip becomes a reference for the next one.
 
 After the picture is finished: sound, colour, export. Read `references/edit-and-sound.md`.
+
+## Technique skills
+
+Each one says how a thing is drawn, how it moves, its light and sound, which pictures to prepare, and gives lines to paste under the five headings. Read the ones the scene needs *before* writing the prompt.
+
+| The scene has | Use |
+|---|---|
+| **Any scene:** angles, shot sizes, cuts | `camera-and-shots` |
+| **Any scene:** light and colour that change with the feeling | `light-and-mood` |
+| People talking, a confession, a goodbye | `talking-scenes` |
+| A place, a quiet montage, a slow build-up | `places-and-build-ups` |
+| Kind of 2D movement, dream or memory look | `animation-styles` |
+| Line, blacks, faces, manga feel | `manga-line-art` |
+| Dark, glowing, high-contrast look | `ink-and-glow` |
+| Swords, a duel, a slash | `sword-fights` |
+| Punches, kicks, a brawl | `fist-fights` |
+| One huge deciding hit | `impact-frames` |
+| Perfect-timing punch with black sparks | `black-spark-hits` |
+| Someone changes form, any kind | `transformation-moments` |
+| Demon or masked side takes over | `dark-takeover` |
+| Skin or blade hardens to black armour | `black-armour` |
+| Bored, cruel fighter who cuts from afar | `ruthless-slasher` |
+| Untouchable fighter, space powers | `untouchable-space-power` |
+| Someone opens their own inner world | `domain-worlds` |
+| Silly, rubbery, overpowering form | `cartoon-power-form` |
+| Beast or energy cloak, wild or golden | `beast-cloak-form` |
+| Giant see-through guardian | `spirit-armour` |
+| Eye power, illusion world | `eye-illusions` |
+| Blood as a weapon | `living-blood` |
+| Crushing presence, chants, barriers | `pressure-and-spells` |
+| A body made of fire, ice, sand, light | `elemental-bodies` |
+| Hand signs, clones, summoning, sealing | `ninja-techniques` |
+| Any fire | `fire-animation` |
+| Any lightning | `lightning-animation` |
+
+**Read `camera-and-shots` and `light-and-mood` for every scene plan.** On top of those, two or three per clip is plenty: usually one look, one kind of scene, one power. More than that and the prompt argues with itself. Change every colour, name and shape to the user's own, and don't add a power the story didn't ask for. The user's own references still beat anything in these skills.
+
+"MIRA" and "KOJI" in the paste lines are examples. Swap in the real characters, their real clothes and the correct image numbers, and give the shots their times.
 
 ## Start a project
 
@@ -62,15 +100,20 @@ python scripts/clip.py check clips/s02
 
 `--after` carries clothes, injuries, props, sides and room damage forward, and puts **the last frame you kept into the order**. Every clip except the opening must have that frame. See `references/continuity.md` for the fields.
 
+**Continuity is locked by pictures and by the checker, not by asking nicely in the prompt.** Three locks for every clip: the approved character sheets, a start and an end picture, and a screen direction list with one line per shot. The words in the prompt only repeat what those already fix.
+
 `check` refuses the order when:
 - the shot from the clip before is missing
 - someone has no character sheet, or there's no style or look picture
+- a character's sheet isn't the one used in the clip before
+- there's no picture of how the clip should end
 - clothes, injuries, props, side, mood, light or room damage aren't written down
+- **someone swaps sides or flips direction between shots**, or against the last clip, and no turn or crossing is written down
 - **clothes, injuries, props or damage don't match how the last clip ended**, and no story reason is given
 
 If all that passes, it prints the price and writes two files:
 - `confirm_sheet.jpg`: every picture, numbered as the model will see it
-- `checklist.md`: ten things only eyes can judge, such as faces, wound sides, expressions, mood and colours
+- `checklist.md`: the things only eyes can judge, such as faces, wound sides, expressions, mood and colours
 
 Open every picture and tick only what is true. An empty box blocks the order. Don't tick in bulk to get past it: these are exactly the mistakes that cost us paid clips.
 
@@ -105,6 +148,8 @@ python scripts/look.py motion clips/s01/clip.mp4         # how many new drawings
 python scripts/look.py last clips/s01/clip.mp4 --at 5.4  # save one full-size frame
 ```
 
+`fetch` also makes `ends.jpg`: the planned start and end next to the real ones. If the real end is different, decide: cut earlier, redo, or accept it and correct the ledger.
+
 Look for: soft round 3D bodies, melted hands, an arm joined to the wrong shoulder, someone appearing from nowhere, wrong hair or clothes, healed injuries, swapped sides, sliding feet, and the picture grid showing in the first half second (trim it).
 
 Then make the ledger true: if the clip shows a cut lip nobody planned, or lost a sleeve, write it in that clip's `happens`, so the next clip starts from what the audience really saw. (That changes the clip's code, which doesn't matter once it's ordered.)
@@ -123,7 +168,8 @@ These are defaults. The user can change any of them.
 - **The user's own picture or video leads.** Never swap in your own version of something they gave you.
 - **Loved shots are locked.** Don't regenerate or "improve" them.
 - **Injuries, torn clothes and wreckage add up** and never reset by themselves.
-- **Every order carries a shot from the scene before it**, except the opening.
+- **Every order carries a shot from the scene before it**, except the opening, and a picture of how it should end.
+- **Left stays left.** Sides and directions only change when the audience sees the turn.
 - **People in the background stay in the story.** Say where they are and how they react.
 - **If a frame is removed, the sound and captions move with it.**
 - **No surprises.** Don't add story, holds, zooms or pans nobody asked for.

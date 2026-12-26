@@ -18,16 +18,21 @@ QUEUE = os.environ.get("CLIP_QUEUE_URL", "https://queue.fal.run")
 MODELS = {"reference": "kling/v4.5-preview/reference-to-video", "start_frame": "kling/v4.5-preview/image-to-video"}
 PRICE = {"480p": 0.066, "1080p": 0.246}          # US dollars per second, December 2026. Check the model page.
 PARTS = ["YOUR JOB", "DRAWING STYLE", "MOTION", "STORY", "WHO IS WHERE", "PLACE", "SHOTS", "HANDS AND BODIES", "CONTINUITY", "PEOPLE", "FRAME", "AUDIO"]
+HEADINGS = [("STYLE", r"STYLE"), ("FIGHTERS / ANCHORS", r"(?:FIGHTERS|CHARACTERS)(?: ?/ ?ANCHORS)?"), ("LOCATION", r"LOCATION"), ("TIMED BEATS", r"TIMED BEATS"), ("AUDIO", r"AUDIO")]
+UNDER = {"YOUR JOB": 0, "DRAWING STYLE": 0, "MOTION": 0, "FRAME": 0, "WHO IS WHERE": 1, "CONTINUITY": 1, "HANDS AND BODIES": 1, "PEOPLE": 1, "PLACE": 2, "STORY": 3, "SHOTS": 3}
 RISKY = ["photoreal", "realistic", "3d render", "cgi", "glossy", "volumetric", "subsurface", "gradient", "unreal engine", "cinematic"]
-ROLES = ("style", "look", "character", "place", "effect", "movement", "impact", "previous", "other")
+ROLES = ("style", "look", "character", "previous", "start", "place", "effect", "movement", "impact", "end", "other")
 CARRIED = ("clothes", "injuries", "holding")      # must match the clip before, unless the story changed them
 PERSON = CARRIED + ("side", "mood")
+SIDES = {"left": "left", "right": "right", "centre": "centre", "center": "centre", "middle": "centre"}
+LOOKS = {**SIDES, "camera": "camera", "away": "away"}   # which way someone faces or moves on the screen
 PLACE = ("name", "damage", "light", "others")     # others = background people: who, where, how scared
 TEMPLATE = {"scene": "", "seconds": 8, "model": "reference", "resolution": "480p", "aspect_ratio": "16:9",
             "follows": "opening", "people": ["NAME"],
             "images": [{"file": "../../style/board.jpg", "role": "style", "what": "style board"},
                        {"file": "../../characters/name.jpg", "role": "character", "who": "NAME", "what": "NAME, sheet"}],
             "now": {"NAME": dict.fromkeys(PERSON, "")}, "place": dict.fromkeys(PLACE, ""),
+            "screen": [{"shot": 1, "NAME": "left, facing right", "turn": ""}],
             "happens": {}, "explained": {}}
 EYES = ["Faces, hair and build match the sheets, and the user approved every sheet",
         "Clothes in the pictures match the list above, down to tears and dirt",
@@ -35,6 +40,8 @@ EYES = ["Faces, hair and build match the sheets, and the user approved every she
         "Props are in the correct hand",
         "The room shows the damage listed above, and the light fits",
         "The first shot carries on from the clip before: same sides, same direction, same moment (or this is the opening)",
+        "The sheets are the approved ones, and the start and end pictures show the same clothes, wounds, sides and place as the words",
+        "Sides and directions in the shot list are what the shots say, and every turn or crossing is really shown",
         "Everyone who should be here is here, background people included, and nobody extra",
         "The expressions and the mood fit this moment of the story",
         "Drawing style and colours match the approved look; nothing looks 3D",
@@ -54,7 +61,7 @@ def load(folder):
         die(f"{e.filename} is missing. Run: clip.py new {folder}")
     except json.JSONDecodeError as e:
         die(f"clip.json is not valid: {e}")
-    c = {**TEMPLATE, "follows": "", "now": {}, "place": {}, **c}
+    c = {**TEMPLATE, "follows": "", "now": {}, "place": {}, "screen": [], **c}
     if c["model"] not in MODELS:
         die("model in clip.json must be 'reference' or 'start_frame'")
     if c["resolution"] not in PRICE:
@@ -81,8 +88,80 @@ def same(a, b):
     return " ".join(str(a).lower().split()).strip(" .") == " ".join(str(b).lower().split()).strip(" .")
 
 
+def on_screen(v):
+    """'left, facing right' -> ('left', 'right'); 'off' -> ('off', ''); None if it can't be read."""
+    w = re.findall(r"[a-z]+", str(v).lower())
+    if w == ["off"]:
+        return "off", ""
+    w = [x for x in w if x in LOOKS]
+    return (SIDES[w[0]], LOOKS[w[1]]) if len(w) == 2 and w[0] in SIDES else None
+
+
+def ends(screen, who):
+    """Last (side, direction) of someone, as far as the shots show it."""
+    side = look = ""
+    for s in screen:
+        x = on_screen(s.get(who, ""))
+        if x and x[0] != "off":
+            side, look = x[0], x[1] if x[1] in ("left", "right") else look
+    return side, look
+
+
+def sheets(folder, c):
+    """Fingerprint of each person's sheets, so a swapped sheet is noticed."""
+    out = {}
+    for i in c.get("images", []):
+        f = Path(folder) / i.get("file", "")
+        if i.get("role") == "character" and i.get("who") and f.is_file():
+            out.setdefault(i["who"], set()).add(hashlib.sha256(f.read_bytes()).hexdigest())
+    return out
+
+
+def check_screen(c, p, old=None):
+    """Screen direction: nobody swaps sides or flips direction between shots unless a turn is shown."""
+    bad, warn = [], []
+    n = len(re.findall(r"(?m)^SHOT \d+", p))
+    if len(c["screen"]) != n or [s.get("shot") for s in c["screen"]] != list(range(1, n + 1)):
+        return [f"'screen' needs one line per shot, 1 to {n}, like {{\"shot\": 1, \"NAME\": \"left, facing right\", \"turn\": \"\"}}"], warn
+    last = {w: (((on_screen(f"{c['now'].get(w, {}).get('side', '')} camera") or ("",))[0]), "") for w in c["people"]}
+    if old:
+        for w in c["people"]:
+            s, look = old["people"].get(w, {}).get("side", ""), old["looks"].get(w, "")
+            last[w] = ((on_screen(f"{s} camera") or (last[w][0],))[0], look)
+    order = {}
+    for s in c["screen"]:
+        turn, here = str(s.get("turn", "")).strip(), {}
+        for w in c["people"]:
+            x = on_screen(s.get(w, ""))
+            if not x:
+                bad.append(f"screen, shot {s['shot']}, {w}: write side and direction, like 'left, facing right' (left, centre, right; facing left, right, camera, away), or 'off'")
+                continue
+            if x[0] == "off":
+                continue
+            here[w] = x[0]
+            side, look = last[w]
+            start = (on_screen(f"{c['now'].get(w, {}).get('side', '')} camera") or ("",))[0]
+            if s["shot"] == 1 and not turn and {start, x[0]} == {"left", "right"} and side != start:
+                bad.append(f"now.{w}.side says {start}, but shot 1 has {w} on the {x[0]}")
+            if not turn:
+                if {side, x[0]} == {"left", "right"}:
+                    bad.append(f"shot {s['shot']}: {w} jumps from {side} to {x[0]}. Keep the side, or show the crossing and write it in 'turn'")
+                if {look, x[1]} == {"left", "right"}:
+                    bad.append(f"shot {s['shot']}: {w} faced {look} and now faces {x[1]}. Keep the direction, or show the turn and write it in 'turn'")
+            last[w] = (x[0], x[1] if x[1] in ("left", "right") else look)
+        rank = {"left": 0, "centre": 1, "right": 2}
+        for a in here:
+            for b in here:
+                if a < b and here[a] != here[b]:
+                    now = rank[here[a]] < rank[here[b]]
+                    if order.get((a, b), now) != now and not turn and not any(f"shot {s['shot']}:" in x for x in bad):
+                        bad.append(f"shot {s['shot']}: {a} and {b} changed places. Keep the order, or show the crossing and write it in 'turn'")
+                    order[a, b] = now
+    return bad, warn
+
+
 def after(folder, seen=()):
-    """How everyone and every place looks when this clip ends: {"people": {...}, "places": {...}, "last": place}."""
+    """How everyone and every place looks when this clip ends: {"people", "places", "last" place, "looks", "sheets"}."""
     folder = Path(folder).resolve()
     if folder in seen:
         die("the clips follow each other in a circle; check 'follows' in " + str(folder / "clip.json"))
@@ -93,7 +172,7 @@ def after(folder, seen=()):
         c = json.loads(f.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         die(f"{f} is not valid: {e}")
-    st = {"people": {}, "places": {}, "last": ""}
+    st = {"people": {}, "places": {}, "last": "", "looks": {}, "sheets": {}}
     if c.get("follows") not in (None, "", "opening"):
         st = after(folder / c["follows"], seen + (folder,))
     for who, v in c.get("now", {}).items():
@@ -104,6 +183,13 @@ def after(folder, seen=()):
     for k, v in c.get("happens", {}).items():
         who, _, what = k.rpartition(".")
         (st["places"][st["last"].lower()] if who == "place" else st["people"].setdefault(who, {}))[what] = v
+    for who in c.get("people", []):                      # the shots know best where everyone ended up
+        side, look = ends(c.get("screen", []), who)
+        if side:
+            st["people"].setdefault(who, {})["side"] = side
+        if look:
+            st["looks"][who] = look
+    st["sheets"].update(sheets(folder, c))
     return st
 
 
@@ -124,6 +210,18 @@ def check_story(folder, c, p):
                 bad.append(f"{who} has no character sheet in this order")
         if "place" not in roles:
             warn.append("no picture of the place; the model will invent the room")
+        if "end" not in roles and not c["explained"].get("end"):
+            bad.append("no end picture; add a still of how this clip should end with role 'end' (or give the reason in explained: \"end\")")
+        if c["follows"] == "opening" and not {"start", "previous"} & set(roles):
+            warn.append("no start picture; for an opening, a still of the first moment (role 'start') fixes sides, clothes and light")
+    else:
+        if not roles or roles[0] not in ("previous", "start"):
+            bad.append("in start_frame mode Image 1 is the exact first frame; its role must be 'previous' or 'start'")
+        if len(roles) > 1 and roles[1] != "end":
+            bad.append("in start_frame mode Image 2 is the exact last frame; its role must be 'end'")
+        if len(roles) < 2 and not c["explained"].get("end"):
+            bad.append("no end picture; add the last frame with role 'end' (or give the reason in explained: \"end\")")
+        warn.append("this mode can't take character sheets, so the faces come only from the start and end pictures; compare both with the sheets")
     for who in c["people"]:
         for k in PERSON:
             if not str(c["now"].get(who, {}).get(k, "")).strip():
@@ -135,7 +233,7 @@ def check_story(folder, c, p):
         who, _, what = k.rpartition(".")
         if not (who == "place" and what in PLACE[1:] or who in c["people"] and what in PERSON):
             bad.append(f"happens: '{k}' should look like NAME.injuries or place.damage")
-    m = re.search(r"(?ms)^CONTINUITY\b(.*?)(?=^(?:PEOPLE|FRAME|AUDIO|SHOTS|HANDS AND BODIES)\b|\Z)", p)
+    m = re.search(r"(?ms)^CONTINUITY\b(.*?)(?=^(?:PEOPLE|FRAME|AUDIO|SHOTS|HANDS AND BODIES|WHO IS WHERE|LOCATION|PLACE|TIMED BEATS|STORY)\b|\Z)", p)
     if not m:
         bad.append("the part 'CONTINUITY' is missing")
     else:
@@ -145,6 +243,16 @@ def check_story(folder, c, p):
     if not bad:
         ok.append("Every person has a sheet, and clothes, injuries, props, side and mood are written down")
 
+    old = None
+    if c["follows"] not in (None, "", "opening"):
+        old = after(Path(folder) / c["follows"], (Path(folder).resolve(),))
+    moved = bool(old) and not same(old["last"], c["place"].get("name", ""))   # new place: sides may start fresh
+    n1 = len(bad)
+    b, w = check_screen(c, p, None if moved else old)
+    bad += b
+    warn += w
+    if len(bad) == n1:
+        ok.append("Sides and directions hold from shot to shot" + (", and carry on from the clip before" if old and not moved else ""))
     if c["follows"] in (None, ""):
         bad.append("'follows' is empty; write the clip before this one, like \"../s01\", or \"opening\"")
     elif c["follows"] == "opening":
@@ -158,17 +266,19 @@ def check_story(folder, c, p):
             bad.append("no picture from the clip before; add its last frame with role 'previous' (clip.py new ... --after does it)")
         else:
             ok.append("A shot from the clip before is in the order")
-        st, n0 = after(Path(folder) / c["follows"], (Path(folder).resolve(),)), len(bad)
+        st, n0, mine = old, len(bad), sheets(folder, c)
         for who in c["people"]:
             old = st["people"].get(who)
+            if st["sheets"].get(who) and mine.get(who) and not st["sheets"][who] & mine[who] and not c["explained"].get(f"{who}.sheet"):
+                bad.append(f"{who} has a different character sheet than in the clip before. Use the approved one, or give the story reason in explained: \"{who}.sheet\"")
             if not old:
                 warn.append(f"{who} is new here; does the story bring them in?")
                 continue
             for k in CARRIED:
                 if old.get(k) and not same(old[k], c["now"].get(who, {}).get(k, "")) and not c["explained"].get(f"{who}.{k}"):
                     bad.append(f"{who}'s {k} changed: '{old[k]}' before, '{c['now'].get(who, {}).get(k, '')}' now. Fix it, or give the story reason in explained")
-            if old.get("side") and not same(old["side"], c["now"].get(who, {}).get("side", "")):
-                warn.append(f"{who} was on the {old['side']}, now {c['now'].get(who, {}).get('side', '')}; show the swap or keep the side")
+            if moved and old.get("side") and not same(old["side"], c["now"].get(who, {}).get("side", "")):
+                warn.append(f"{who} was on the {old['side']}, now {c['now'].get(who, {}).get('side', '')}; fine in a new place, if the first shot makes it clear")
         old = st["places"].get(str(c["place"].get("name", "")).lower())
         if old:
             if old.get("damage") and not same(old["damage"], c["place"].get("damage", "")) and not c["explained"].get("place.damage"):
@@ -194,6 +304,8 @@ def checklist(folder, c, k, ok, warn):
     L += ["", "## How things are when this clip starts", ""]
     L += [f"- **{w}:** " + "; ".join(f"{x}: {c['now'][w][x]}" for x in PERSON) for w in c["people"]]
     L += ["- **Place:** " + "; ".join(f"{x}: {c['place'][x]}" for x in PLACE)]
+    L += ["", "| Shot | " + " | ".join(c["people"]) + " | Turn or crossing |", "|---" * (len(c["people"]) + 2) + "|"]
+    L += [f"| {s['shot']} | " + " | ".join(str(s.get(w, "")) for w in c["people"]) + f" | {s.get('turn', '')} |" for s in c["screen"]] + [""]
     L += [f"- **Changed on purpose, {a}:** {b}" for a, b in c["explained"].items()]
     L += [f"- **During this clip, {a}:** {b}" for a, b in c["happens"].items()]
     if warn:
@@ -246,6 +358,15 @@ def check_prompt(c, p):
         n = len(re.findall(rf"(?m)^[^\n]{{0,60}}?\b{part}\b[^:\n]{{0,60}}(?::|$|, \d)", p))
         if n == 0:
             (bad if part in ("YOUR JOB", "WHO IS WHERE", "SHOTS", "FRAME") else warn).append(f"the part '{part}' is missing")
+    at = [m.start() if (m := re.search(rf"(?m)^{rx}[ \t]*:?[ \t]*$", p)) else -1 for _, rx in HEADINGS]
+    if -1 in at or at != sorted(at):
+        miss = [n for (n, _), x in zip(HEADINGS, at) if x < 0]
+        bad.append(("missing heading: " + ", ".join(miss) if miss else "the headings are out of order") + ". Use STYLE, FIGHTERS / ANCHORS, LOCATION, TIMED BEATS, AUDIO, each on its own line")
+    else:
+        for part, n in UNDER.items():
+            m = re.search(rf"(?m)^[^\n]{{0,60}}?\b{part}\b[^:\n]{{0,60}}(?::|$|, \d)", p)
+            if m and not at[n] <= m.start() < at[n + 1]:
+                bad.append(f"'{part}' belongs under {HEADINGS[n][0]}")
     if c["model"] == "reference":
         lines = [int(x) for x in re.findall(r"(?m)^Image (\d+) =", p)]
         if lines != list(range(1, len(c["images"]) + 1)):
@@ -319,6 +440,7 @@ def carry_over(a, f):
     c["follows"] = Path(os.path.relpath(prev.resolve(), f.resolve())).as_posix()
     c["now"] = {w: {**dict.fromkeys(PERSON, ""), **st["people"].get(w, {}), "mood": ""} for w in c["people"]}
     c["place"] = {**dict.fromkeys(PLACE, ""), **st["places"].get(st["last"].lower(), {})}
+    c["screen"] = [{"shot": 1, **{w: f"{c['now'][w]['side']}, facing {st['looks'].get(w, 'camera')}" for w in c["people"]}, "turn": ""}]
     c["images"] = [{**i, "file": rel(i["file"])} for i in old["images"] if i.get("role") in ("style", "look", "character", "place")]
     pic, clip = f / "previous.png", prev / "clip.mp4"
     if clip.is_file():
@@ -328,6 +450,9 @@ def carry_over(a, f):
     else:
         print(f"no {clip} yet: save the last frame you kept as {pic} yourself")
     c["images"].append({"file": "previous.png", "role": "previous", "what": "last frame of " + prev.name})
+    c["images"].sort(key=lambda i: ("style", "look", "character", "previous", "place").index(i["role"]))   # same order as the prompt
+    if c["model"] == "start_frame":
+        c["images"] = [i for i in c["images"] if i["role"] == "previous"]
     return c
 
 
@@ -341,6 +466,7 @@ def cmd_new(a):
         if not (f / name).exists():
             (f / name).write_text(text, encoding="utf-8")
     print("made", f, "- fill in clip.json and prompt.txt")
+    print("Still needed: a picture of how this clip ends (role 'end', last in the list), and one 'screen' line per shot.")
     if a.after:
         print("carried over:", "; ".join(f"{w}: {v['clothes']} / {v['injuries']} / holding {v['holding']}" for w, v in c["now"].items()))
         print("place:", c["place"]["name"], "/", c["place"]["damage"])
@@ -463,6 +589,8 @@ def cmd_fetch(a):
         (folder / "order.json").write_text(json.dumps(o, indent=2))
         print("draft: the same take can be bought in 1080p for a short time (see draft_expires_at in order.json)")
     print("got", folder / "clip.mp4")
+    look = Path(__file__).with_name("look.py")
+    subprocess.run([sys.executable, str(look), "ends", str(folder)])         # planned and real first and last frames, side by side
 
 
 def main():

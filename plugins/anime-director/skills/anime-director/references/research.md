@@ -10,6 +10,8 @@ If the user could connect Firecrawl, mention it once: it's added under Connector
 
 Don't put the user's name, their friends' names or private story details in searches.
 
+Before searching for a well-known kind of power, fight or look, check whether a technique skill already covers it. Then research only what is different in the user's version.
+
 ## Order of trust
 
 1. **What the user sent.** Always leads.

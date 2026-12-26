@@ -17,11 +17,16 @@ The biggest lever on quality. The model takes up to 9 pictures. Spend them well.
 |---|---|---|
 | 1 | **Style board**: 4 to 8 frames of the kind of 2D drawing you want | line, shadow, colour, energy |
 | 2 | **The look**: finished frames of your own approved shots | your exact finish. The strongest picture you have, once it exists |
-| 3 to 5 | **One sheet per character** in the scene | face, hair, body, clothes |
+| 3, 4 | **One sheet per character** in the scene | face, hair, body, clothes |
+| 5 | **Last frame of the previous clip**. For the opening: a start picture | where the story continues from |
 | 6 | **The place**, fully drawn, in its state right now | layout, light, damage |
 | 7 | **Power, effect or movement board** for this scene | shape, colour, how it moves |
 | 8 | **Impact board**, only if there is a heavy hit | hit drawings |
-| 9 | **Last frame of the previous clip** | where the story continues from |
+| last | **End picture**: a still of how this clip should end | sides, directions, wounds, damage, light at the end |
+
+Keep this order: it follows the prompt (style, fighters and anchors, location, timed beats). With more or fewer characters the numbers move. Nine is the limit: with three characters, put movement and impact on one board.
+
+**The end picture.** Make it before the order, with an image model, from things that are already approved: the character sheets, the place, and the last frame of the clip before. Same drawing style as the film, no sketch, no text. It costs cents and shows the user the result before the expensive step. Check it as strictly as a sheet: clothes, wounds, which hand, which side. Once you have a good one, it can become the start picture of the clip after, if the video really ended there.
 
 Before you have approved frames, use one heavily inked action drawing of your own characters as slot 2.
 

@@ -14,7 +14,8 @@ Say: **"I'm new. Help me make my first anime scene."**
 
 - **anime-tutorial**: walks a beginner through a first clip
 - **anime-director**: the full method, with guides for reference sheets, research, prompts, fights and powers, continuity, fixing problems, editing and sound
-- a checklist before every order: clothes, injuries, props and damage must follow from the scene before, and a shot from that scene is always included
+- **27 technique skills** for camera, light, talking scenes, looks, fights and powers: `camera-and-shots`, `light-and-mood`, `talking-scenes`, `places-and-build-ups`, `animation-styles`, `manga-line-art`, `ink-and-glow`, `sword-fights`, `fist-fights`, `impact-frames`, `black-spark-hits`, `transformation-moments`, `dark-takeover`, `black-armour`, `ruthless-slasher`, `untouchable-space-power`, `domain-worlds`, `cartoon-power-form`, `beast-cloak-form`, `spirit-armour`, `eye-illusions`, `living-blood`, `pressure-and-spells`, `elemental-bodies`, `ninja-techniques`, `fire-animation`, `lightning-animation`
+- a checklist before every order. Continuity is locked outside the prompt: the same approved character sheets, a start and an end picture, and sides and directions that hold from shot to shot. Clothes, injuries, props and damage must follow from the scene before
 - templates: questions to ask first, project bible, scene card, character sheet brief, sound cue sheet
 - three small tools: check, order and fetch a clip; look at frames, build picture boards and pull out colours; join, convert to 30 frames per second and export for phones
 

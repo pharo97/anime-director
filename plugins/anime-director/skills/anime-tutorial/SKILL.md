@@ -27,6 +27,8 @@ When someone asks what you need, name all of these in short, faces and colours i
 
 The full list of questions is `assets/project-brief.md` in the `anime-director` skill. Ask two or three at a time.
 
+There are ready technique skills. For any scene: camera, light and mood, talking scenes, places and build-ups, animation styles, manga line art. For fights and powers: swords, fists, fire, lightning, ninja tricks, transformations, demon mode, black armour, inner worlds, illusions and more. Mention the two or three that fit their idea, not the whole list.
+
 If something is missing, it isn't a blocker. Offer research (references) or an image model (sheets).
 
 ## The first project
@@ -36,7 +38,7 @@ Suggest this unless they have a clear plan:
 1. One scene, 5 to 8 seconds, two characters, one place, one strong moment.
 2. Turn the mock-ups into a body sheet and an expression sheet. They say yes to each.
 3. Build the style board and the colour and mood board together.
-4. Go through the checklist, then show the scene card, the sheets and the price. They say yes.
+4. Go through the checklist, then show the scene card, the sheets, the end picture and the price. They say yes.
 5. Order one clip. At December 2026 draft prices, 8 seconds is about $0.53.
 6. Look at it together and ask: "Is this the style?" If not, change the pictures first.
 7. When they love it, lock it. Its frames become the look for everything after.

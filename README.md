@@ -58,13 +58,64 @@ It asks for your story, characters and style, then walks you through one short c
 6. One clip comes back. It checks the frames, and you give notes.
 7. What you love gets locked. Then sound, music and the final cut.
 
+## How every prompt is written
+
+**Style → Fighters/Anchors → Location → Timed Beats → Audio**
+
+Always these five parts, in this order. Anchors are what must stay the same: faces, clothes, wounds, sides and the last shot of the scene before.
+
+## Camera, light, fights and powers
+
+27 technique skills. Each covers how it's drawn, how it moves, its light and sound, and gives lines ready for the prompt. Just describe the scene; the right ones are picked up.
+
+**For any scene**
+
+| Ask for | Skill |
+|---|---|
+| Camera work, angles, shots | `camera-and-shots` |
+| Light, shading and colour that carry the mood | `light-and-mood` |
+| Conversations, confessions, awkward silence | `talking-scenes` |
+| Settings, quiet montages, build-ups | `places-and-build-ups` |
+| Kinds of 2D animation, memory and dream looks | `animation-styles` |
+| Line art in the spirit of Kubo and Kishimoto | `manga-line-art` |
+
+**Fights and powers**
+
+| Ask for | Skill |
+|---|---|
+| Thousand-Year Blood War light and shading | `ink-and-glow` |
+| Bleach and Zoro sword fights | `sword-fights` |
+| Naruto and One Piece fights | `fist-fights` |
+| Wano-style impact frames | `impact-frames` |
+| Black Flash | `black-spark-hits` |
+| Sukuna-style fighting | `ruthless-slasher` |
+| Gojo-style fighting, Limitless | `untouchable-space-power` |
+| Domain Expansion | `domain-worlds` |
+| Any transformation or power-up | `transformation-moments` |
+| Demon mode, hollow Ichigo | `dark-takeover` |
+| Armour haki, Gear 4 | `black-armour` |
+| Gear 5 energy | `cartoon-power-form` |
+| Nine-Tails modes | `beast-cloak-form` |
+| Susanoo | `spirit-armour` |
+| Itachi-style genjutsu | `eye-illusions` |
+| Deadman Wonderland blood | `living-blood` |
+| Spiritual pressure and kido | `pressure-and-spells` |
+| Logia bodies: fire, ice, sand, light and more | `elemental-bodies` |
+| Hand seals, clones, substitution, summoning, sealing, reanimation | `ninja-techniques` |
+| Fire Force and fire style | `fire-animation` |
+| Lightning bending, Chidori, Enel | `lightning-animation` |
+
+They teach the technique for *your* characters. No show's characters, names or pictures are included, and none go into the prompts. This is a fan-made tool with no link to those shows or their makers.
+
 ## The checklist before every order
 
 The order is refused until all of this is right:
 
 - A shot from the scene before is in the order, so the story carries on
 - Clothes, injuries, props and room damage match how the last scene ended, unless the story explains the change
-- Everyone has a character sheet, and there's a style picture
+- Everyone has a character sheet, the same approved one as last time, and there's a style picture
+- There's a picture of how the clip should end
+- Nobody swaps sides or turns round between shots unless you see it happen
 - Your assistant has looked at every picture and ticked off faces, wound sides, expressions, mood, colours and background people
 - You've said yes to this exact version. Change anything, and it asks again
 

@@ -27,6 +27,7 @@ What we want, in plain words. Approved look frames: `style/...`
 ### PLACE
 - Pictures and map:
 - Left / right / back / camera side:
+- Which way is "forward" on the screen (to the right or to the left):
 - Light and time of day:
 
 ## Powers

@@ -28,8 +28,8 @@ Missing something? Say so. Your assistant (Claude or Codex) can research referen
 1. **You tell the scene.** Talk like you'd tell a friend.
 2. **Your assistant makes the character sheets** from your mock-ups: body, clothes and faces. You approve them.
 3. **Your assistant collects references** for the drawing style, the colours, the mood, the moves and the powers. No reference? It looks things up first.
-4. **It runs a checklist.** Same clothes, same wounds, same broken window as the scene before? Right faces, right mood? If not, it can't order.
-5. **You get the scene card:** the shots, the sheets and the price. Nothing is ordered before you say yes.
+4. **It runs a checklist.** Same clothes, same wounds, same broken window as the scene before? Right faces, right mood? Is everyone still on their side, facing the right way? If not, it can't order.
+5. **You get the scene card:** the shots, the sheets, a picture of how the scene will end, and the price. Nothing is ordered before you say yes.
 6. **One clip comes back.** Your assistant checks it frame by frame and shows you.
 7. **You give notes.** What you love gets locked and stays.
 8. **Next scene.** The last shot always goes into the next order, so the story carries on.
@@ -59,6 +59,7 @@ Before you pay:
 - [ ] Are the wounds and torn clothes right for this moment?
 - [ ] Right place, right damage, right light?
 - [ ] Does the shot list tell my story?
+- [ ] Is the end picture how I want it to end?
 - [ ] Is anyone missing, or there who shouldn't be?
 - [ ] Am I OK with the price?
 

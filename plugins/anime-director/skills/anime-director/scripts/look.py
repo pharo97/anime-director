@@ -5,10 +5,11 @@
   look.py motion clip.mp4 [--skip 0.5]       new drawings per second
   look.py last   clip.mp4 [--at 5.4] [--out last.png]     one frame, full size
   look.py joins  final.mp4 1.7 3.3 5.0       frame before and after each cut
+  look.py ends   clips/s02 [--at 5.4]        planned start and end next to the real first and last frame (--at: where you cut)
   look.py board  out.jpg a.jpg b.jpg ... [--cols 2]
   look.py palette out.jpg a.jpg b.jpg ... [--colors 8]    the main colours of each picture, with their codes
 """
-import argparse, subprocess, sys
+import argparse, json, subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -58,6 +59,7 @@ def main():
     s = sub.add_parser("motion"); s.add_argument("clip"); s.add_argument("--skip", type=float, default=0.5)
     s = sub.add_parser("last"); s.add_argument("clip"); s.add_argument("--at", type=float); s.add_argument("--out")
     s = sub.add_parser("joins"); s.add_argument("clip"); s.add_argument("times", nargs="+", type=float); s.add_argument("--out")
+    s = sub.add_parser("ends"); s.add_argument("folder"); s.add_argument("--at", type=float); s.add_argument("--skip", type=float, default=0.5)
     s = sub.add_parser("board"); s.add_argument("out"); s.add_argument("pics", nargs="+"); s.add_argument("--cols", type=int, default=2); s.add_argument("--width", type=int, default=900)
     s = sub.add_parser("palette"); s.add_argument("out"); s.add_argument("pics", nargs="+"); s.add_argument("--colors", type=int, default=8)
     a = ap.parse_args()
@@ -90,6 +92,22 @@ def main():
             L.append((row, None))
             print(Path(p).name, *("#%02x%02x%02x" % c for c in cols))
         grid(L, 1, a.out)
+        return
+    if a.c == "ends":
+        d = Path(a.folder); clip = d / "clip.mp4"
+        c = json.loads((d / "clip.json").read_text(encoding="utf-8"))
+        W, H, fps, dur = probe(clip); h = round(H * 640 / W / 2) * 2; L = []
+        def still(t):
+            return Image.fromarray(frames(clip, 640, h, start=max(0, t), end=max(0, t) + 2 / fps)[0])
+        def plan(*roles):
+            for i in c["images"]:
+                if i.get("role") in roles:
+                    im = Image.open(d / i["file"]).convert("RGB"); im.thumbnail((640, h)); return im
+            return Image.new("RGB", (640, h), "#333")
+        L += [(plan("previous", "start"), "planned start"), (still(min(a.skip, dur / 2)), "real start")]
+        L += [(plan("end"), "planned end"), (still(a.at if a.at is not None else dur - 1.5 / fps), "real end")]
+        grid(L, 2, d / "ends.jpg")
+        print("Compare faces, clothes, wounds, sides and directions. The next clip starts from the REAL end, not the planned one.")
         return
     W, H, fps, dur = probe(a.clip)
     base = Path(a.clip)

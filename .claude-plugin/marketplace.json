@@ -10,7 +10,7 @@
     {
       "name": "anime-director",
       "source": "./plugins/anime-director",
-      "description": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, a confirm-before-you-pay step, continuity, editing and sound, plus a beginner tutorial.",
+      "description": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, continuity locks, a confirm-before-you-pay step, editing and sound, plus a beginner tutorial and 27 technique skills for camera, light, talking scenes, build-ups, line art, fights, transformations and powers.",
       "category": "creative"
     }
   ]

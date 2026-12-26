@@ -13,11 +13,13 @@ Read the part you need.
 
 ## 1. Camera and cuts
 
+For planning any scene, fight or not, use the `camera-and-shots` skill, with `light-and-mood` for the light. For quiet scenes: `talking-scenes` and `places-and-build-ups`. For the kind of movement: `animation-styles`. The short rules:
+
 - Mix distances: extreme close up, over the shoulder, from the floor, from above, very wide. Name one in every shot.
 - Put something near the lens: a railing, a lamp, rain, a shoulder. Three layers (near, middle, far) give depth without 3D.
 - The camera may dive, chase, tilt and shake. It shouldn't circle round a person: turning round a body is what a 3D model does, and the model draws exactly that.
 - Every cut happens on a movement that continues in the next shot.
-- Keep people on their side of the screen. If they swap, show it.
+- Keep people on their side of the screen, and facing the same way. If they turn or swap, show it. The checker holds you to it.
 - Never two standing people side-on like a fighting game.
 - A chase speeds up. It never brakes before the hit.
 
@@ -33,7 +35,7 @@ Read the part you need.
 
 ## 3. Impact frames
 
-Three to six drawings at the moment of a really big hit, one or two frames each. Rare, or they stop working.
+Three to five drawings for a strong hit, six to nine for the one that decides the scene, one or two frames each. Rare, or they stop working. Full recipe and order: the `impact-frames` skill.
 
 - Every drawing different: dense ink with hatching, the same drawing flipped to negative, an X-ray of the bones in the character's own pose, a strong two-colour poster, one white flash.
 - **Crazy detail.** Thin empty lines and plain black silhouettes look cheap.
@@ -44,16 +46,20 @@ Three to six drawings at the moment of a really big hit, one or two frames each.
 
 ## 4. Powers
 
+For a known kind of power, start from its technique skill (list in the main `SKILL.md`).
+
 Decide the rules first, in the bible: what it does, what it costs, what beats it. Rules make a fight feel fair.
 
 Then, for each power: how it switches on, how it looks at full strength, how it moves, how it ends. Give it a colour and a material (smoke, glass, liquid, ice) and stay with it. Materials move differently: smoke rolls, ice snaps forward in jolts, liquid stretches and falls.
 
 - Let the light of the power fall on faces and walls.
-- For a transformation, take your time the first time, then make it half a second.
+- For a transformation, take your time the first time, then make it half a second. Full order: `transformation-moments`.
 - For something huge, show scale: a tiny person, a building, a delay before the sound.
 - Going into another world (a dream, an illusion): one clear trigger, one clear visual rule for that world, one clear way out.
 
 ## 5. Acting and calm scenes
+
+More patterns and ready shots: `talking-scenes`.
 
 - Faces act before the mouth moves: a glance, an eyebrow, a breath.
 - Give each character a way of being: one never stops talking with his hands, one only moves his eyes.

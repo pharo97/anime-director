@@ -10,9 +10,12 @@
 **Who is not here:**
 **Place, damage and light:**
 
-| Shot | Time | From where | What we see |
-|---|---|---|---|
-| 1 | 0.0-1.7 | | |
+| Shot | Time | From where | What we see | Sides and directions |
+|---|---|---|---|---|
+| 1 | 0.0-1.7 | | | |
+
+**Starts on:** the last frame of scene __   **Ends on:** the end picture (show it)
+**Light:** how it changes from start to end
 
 **Pictures the animator gets:** see `confirm_sheet.jpg`
 1.
