@@ -83,4 +83,4 @@ A movement board: six frames of one exchange in order. A stance sheet per fighte
 | Floaty | Name what the feet do and what breaks |
 | Hands melt together | Say which hand holds what, calm camera at contact |
 
-*From: stills of official Naruto, Boruto and One Piece clips and our own fights. Heavy finishers: see `impact-frames`.*
+*From: stills of official Naruto, Boruto and One Piece clips and our own fights. Heavy finishers: see `impact-frames`. One charged punch that ends everything: `vortex-punch`.*

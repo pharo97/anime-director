@@ -1,7 +1,7 @@
 {
   "name": "anime-director",
-  "version": "1.3.1",
-  "description": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, continuity locks, a confirm-before-you-pay step, editing and sound, plus a beginner tutorial and 27 technique skills for camera, light, talking scenes, build-ups, line art, fights, transformations and powers. You need a fal account (fal.ai) for the video clips and an ElevenLabs account (elevenlabs.io) for voices, sounds and music.",
+  "version": "1.4.0",
+  "description": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, continuity locks, a confirm-before-you-pay step, editing and sound, plus a beginner tutorial and 28 technique skills for camera, light, talking scenes, build-ups, line art, fights, transformations and powers. You need a fal account (fal.ai) for the video clips and an ElevenLabs account (elevenlabs.io) for voices, sounds and music.",
   "author": {
     "name": "The Killing the Vibe team"
   },
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Anime Director",
     "shortDescription": "Make 2D anime videos with AI as your animator",
-    "longDescription": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, continuity locks, a confirm-before-you-pay step, editing and sound, plus a beginner tutorial and 27 technique skills for camera, light, talking scenes, build-ups, line art, fights, transformations and powers. You need a fal account (fal.ai) for the video clips and an ElevenLabs account (elevenlabs.io) for voices, sounds and music.",
+    "longDescription": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, continuity locks, a confirm-before-you-pay step, editing and sound, plus a beginner tutorial and 28 technique skills for camera, light, talking scenes, build-ups, line art, fights, transformations and powers. You need a fal account (fal.ai) for the video clips and an ElevenLabs account (elevenlabs.io) for voices, sounds and music.",
     "developerName": "The Killing the Vibe team",
     "category": "Creativity",
     "capabilities": [

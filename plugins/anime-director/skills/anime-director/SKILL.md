@@ -48,6 +48,7 @@ Each one says how a thing is drawn, how it moves, its light and sound, which pic
 | Swords, a duel, a slash | `sword-fights` |
 | Punches, kicks, a brawl | `fist-fights` |
 | One huge deciding hit | `impact-frames` |
+| Charged punch that pulls everything in and sends him to the horizon | `vortex-punch` |
 | Perfect-timing punch with black sparks | `black-spark-hits` |
 | Someone changes form, any kind | `transformation-moments` |
 | Demon or masked side takes over | `dark-takeover` |

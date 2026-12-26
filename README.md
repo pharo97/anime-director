@@ -75,7 +75,7 @@ Always these five parts, in this order. Anchors are what must stay the same: fac
 
 ## Camera, light, fights and powers
 
-27 technique skills. Each covers how it's drawn, how it moves, its light and sound, and gives lines ready for the prompt. Just describe the scene; the right ones are picked up.
+28 technique skills. Each covers how it's drawn, how it moves, its light and sound, and gives lines ready for the prompt. Just describe the scene; the right ones are picked up.
 
 **For any scene**
 
@@ -97,6 +97,7 @@ Always these five parts, in this order. Anchors are what must stay the same: fac
 | Naruto and One Piece fights | `fist-fights` |
 | Wano-style impact frames | `impact-frames` |
 | Black Flash | `black-spark-hits` |
+| Thragg's charged punch (Invincible) | `vortex-punch` |
 | Sukuna-style fighting | `ruthless-slasher` |
 | Gojo-style fighting, Limitless | `untouchable-space-power` |
 | Domain Expansion | `domain-worlds` |
