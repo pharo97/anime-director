@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Check, order and fetch one video clip.
+
+  clip.py new   clips/s01                 make an empty clip folder
+  clip.py check clips/s01                 check everything, make confirm_sheet.jpg, print price + code (free)
+  clip.py send  clips/s01 --code ABC123   place the order (costs money; only after the user said yes)
+  clip.py fetch clips/s01                 wait, download, remove the sound -> clip.mp4
+
+Key: environment variable FAL_KEY, or --key-file FILE (first line = the key). --no-key if your network adds the key itself.
+"""
+import argparse, base64, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+from pathlib import Path
+
+QUEUE = os.environ.get("CLIP_QUEUE_URL", "https://queue.fal.run")
+MODELS = {"reference": "kling/v4.5-preview/reference-to-video", "start_frame": "kling/v4.5-preview/image-to-video"}
+PRICE = {"480p": 0.066, "1080p": 0.246}          # US dollars per second, December 2026. Check the model page.
+PARTS = ["YOUR JOB", "DRAWING STYLE", "MOTION", "STORY", "WHO IS WHERE", "PLACE", "SHOTS", "HANDS AND BODIES", "CONTINUITY", "PEOPLE", "FRAME", "AUDIO"]
+RISKY = ["photoreal", "realistic", "3d render", "cgi", "glossy", "volumetric", "subsurface", "gradient", "unreal engine", "cinematic"]
+TEMPLATE = {"scene": "", "seconds": 8, "model": "reference", "resolution": "480p", "aspect_ratio": "16:9",
+            "people": ["NAME"], "images": [{"file": "../../style/board.jpg", "what": "style board"}]}
+
+
+def die(msg):
+    sys.exit("STOP: " + msg)
+
+
+def load(folder):
+    folder = Path(folder)
+    try:
+        c = json.loads((folder / "clip.json").read_text(encoding="utf-8"))
+        p = (folder / "prompt.txt").read_text(encoding="utf-8").strip()
+    except FileNotFoundError as e:
+        die(f"{e.filename} is missing. Run: clip.py new {folder}")
+    except json.JSONDecodeError as e:
+        die(f"clip.json is not valid: {e}")
+    c = {**TEMPLATE, **c}
+    if c["model"] not in MODELS:
+        die("model in clip.json must be 'reference' or 'start_frame'")
+    if c["resolution"] not in PRICE:
+        die("resolution in clip.json must be 480p or 1080p")
+    files = [(folder / i["file"]).resolve() for i in c["images"]]
+    for f in files:
+        if not f.is_file():
+            die(f"picture not found: {f}")
+    return folder, c, p, files
+
+
+def code(c, p, files):
+    h = hashlib.sha256(json.dumps([c["seconds"], c["model"], c["resolution"], c["aspect_ratio"], p]).encode())
+    for f in files:
+        h.update(f.read_bytes())
+    return h.hexdigest()[:6].upper()
+
+
+def price(c):
+    return c["seconds"] * PRICE[c["resolution"]]
+
+
+def check_pictures(c, files):
+    from PIL import Image
+    bad, warn = [], []
+    top = 9 if c["model"] == "reference" else 2
+    if not 1 <= len(files) <= top:
+        bad.append(f"{len(files)} pictures; this kind of order takes 1 to {top}")
+    for n, f in enumerate(files, 1):
+        with Image.open(f) as im:
+            w, h = im.size
+        if min(w, h) < 300:
+            bad.append(f"Image {n} ({f.name}) is {w}x{h}; the short side must be at least 300")
+        if not 0.42 <= w / h <= 2.4:
+            bad.append(f"Image {n} ({f.name}) is too long and thin ({w}x{h}); crop it or put it on a board")
+        if f.stat().st_size > 30e6:
+            bad.append(f"Image {n} ({f.name}) is over 30 MB")
+        if re.fullmatch(r"(image|img|screenshot|untitled).*", f.stem, re.I):
+            warn.append(f"Image {n} is called {f.name}; a clear name avoids mix-ups")
+    return bad, warn
+
+
+def check_prompt(c, p):
+    bad, warn = [], []
+    s = c["seconds"]
+    if not isinstance(s, int) or not 3 <= s <= 45:
+        bad.append("seconds must be a whole number from 3 to 45")
+        return bad, warn
+    if len(p) > 52000:
+        bad.append("the prompt is longer than 52,000 characters")
+    if len(p) < 2500:
+        warn.append(f"the prompt is short ({len(p)} characters); the ones that worked had about 5,000 to 10,000")
+    for part in PARTS:
+        n = len(re.findall(rf"(?m)^[^\n]{{0,60}}?\b{part}\b[^:\n]{{0,60}}(?::|$|, \d)", p))
+        if n == 0:
+            (bad if part in ("YOUR JOB", "WHO IS WHERE", "SHOTS", "FRAME") else warn).append(f"the part '{part}' is missing")
+    if c["model"] == "reference":
+        lines = [int(x) for x in re.findall(r"(?m)^Image (\d+) =", p)]
+        if lines != list(range(1, len(c["images"]) + 1)):
+            bad.append(f"there are {len(c['images'])} pictures but the image lines are {lines or 'missing'}; write one 'Image N = ...' line for each, in order")
+        for n in sorted({int(x) for x in re.findall(r"\bImage (\d+)\b", p)}):
+            if n > len(c["images"]):
+                bad.append(f"the text mentions Image {n}, which doesn't exist")
+    shots = re.findall(r"(?m)^SHOT (\d+)[^\n]*?(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*s", p)
+    if not shots:
+        bad.append("no shots found; write lines like 'SHOT 1, 0.0-1.7s. ...'")
+    else:
+        if [int(a) for a, _, _ in shots] != list(range(1, len(shots) + 1)):
+            bad.append("the shot numbers don't count up 1, 2, 3")
+        end = 0.0
+        for a, x, y in shots:
+            if abs(float(x) - end) > 0.05:
+                bad.append(f"SHOT {a} starts at {x}s but the one before ends at {end:g}s")
+            if float(y) - float(x) < 1.0:
+                warn.append(f"SHOT {a} is only {float(y) - float(x):.1f}s; about 1.5s or more gives the movement room")
+            end = float(y)
+        if abs(end - s) > 0.05:
+            bad.append(f"the shots end at {end:g}s but the clip is {s}s")
+        if len(shots) > max(3, round(s * 0.75)):
+            warn.append(f"{len(shots)} shots in {s}s is a lot")
+    for who in c["people"]:
+        if not re.search(rf"\b{re.escape(who)}\b", p):
+            bad.append(f"{who} is in clip.json but not in the prompt")
+    low = p.lower()
+    for w in RISKY:
+        for m in re.finditer(re.escape(w), low):
+            if not re.search(r"\b(no|not|never|without|avoid)\b[^.;:]*$", low[max(0, m.start() - 90):m.start()]):
+                warn.append(f"'{w}' tends to bring a 3D look")
+                break
+    for m in re.finditer(r"\b(orbit\w*|circl\w+|rotat\w+|spins? round)\b", low):
+        near = low[max(0, m.start() - 60):m.end() + 40]
+        if "camera" in near and not re.search(r"\b(no|not|never|without)\b", near):
+            warn.append(f"a camera that '{m.group()}' round a person tends to look 3D; use hard cuts")
+            break
+    if "30 frames per second" not in low:
+        warn.append("'30 frames per second' is not in the prompt")
+    return bad, warn
+
+
+def confirm_sheet(folder, c, files):
+    from PIL import Image, ImageDraw, ImageFont
+    W, H, T, cols = 520, 340, 34, 3
+    try:
+        font = ImageFont.load_default(size=20)
+    except TypeError:
+        font = ImageFont.load_default()
+    rows = -(-len(files) // cols)
+    sheet = Image.new("RGB", (W * cols, (H + T) * rows), "#181818")
+    d = ImageDraw.Draw(sheet)
+    for i, f in enumerate(files):
+        im = Image.open(f).convert("RGB")
+        im.thumbnail((W - 10, H - 6))
+        x, y = i % cols * W, i // cols * (H + T)
+        d.text((x + 8, y + 6), f"{i + 1}. {c['images'][i].get('what', f.stem)}"[:44], fill="white", font=font)
+        sheet.paste(im, (x + (W - im.width) // 2, y + T))
+    out = folder / "confirm_sheet.jpg"
+    sheet.save(out, quality=88)
+    return out
+
+
+def cmd_new(a):
+    f = Path(a.folder)
+    f.mkdir(parents=True, exist_ok=True)
+    for name, text in (("clip.json", json.dumps(TEMPLATE, indent=2)), ("prompt.txt", "")):
+        if not (f / name).exists():
+            (f / name).write_text(text, encoding="utf-8")
+    print("made", f, "- fill in clip.json and prompt.txt")
+
+
+def cmd_check(a):
+    folder, c, p, files = load(a.folder)
+    b1, w1 = check_prompt(c, p)
+    b2, w2 = check_pictures(c, files)
+    for w in w1 + w2:
+        print("look at:", w)
+    for b in b1 + b2:
+        print("FIX:", b)
+    if b1 or b2:
+        sys.exit(1)
+    print("picture sheet:", confirm_sheet(folder, c, files))
+    print(f"{c['seconds']} seconds at {c['resolution']} = ${price(c):.2f}")
+    print("Show the user the scene card, the picture sheet and the price. After a clear yes:")
+    print(f"code {code(c, p, files)}")
+
+
+def key(a):
+    if a.no_key:
+        return None
+    k = Path(a.key_file).read_text().strip() if a.key_file else os.environ.get("FAL_KEY", "").strip()
+    if not k:
+        die("no key. Set FAL_KEY or use --key-file. Never type the key in the chat.")
+    return k
+
+
+def call(url, k, body=None):
+    if not re.match(r"https://([a-z0-9-]+\.)*fal\.run/|http://127\.0\.0\.1:\d+/", url):
+        die("unexpected address, key not sent")
+    h = {"Content-Type": "application/json"}
+    if k:
+        h["Authorization"] = "Key " + k
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        t = e.read().decode(errors="replace")[:600]
+        hint = {401: "The key is wrong or missing.", 403: "The key has no access, or the balance is empty.", 422: "The service refused this order. See references/troubleshooting.md."}.get(e.code, "")
+        die(f"{e.code} {hint} {t}")
+    except urllib.error.URLError as e:
+        die(f"can't reach {url.split('/')[2]}: {e.reason}. In a cloud session this address may need to be allowed in the environment's network settings.")
+
+
+def cmd_send(a):
+    folder, c, p, files = load(a.folder)
+    b1, _ = check_prompt(c, p)
+    b2, _ = check_pictures(c, files)
+    if b1 or b2:
+        die("the check fails. Run: clip.py check " + str(folder))
+    if a.code.upper() != code(c, p, files):
+        die("wrong code. Something changed since the check, or it was never run. Check again and ask the user again.")
+    if (folder / "order.json").exists() and not a.again:
+        die("this clip was already ordered. Use fetch, or make a new clip folder. (--again orders and pays a second time)")
+    k = key(a)
+    uri = ["data:image/%s;base64,%s" % ({".png": "png", ".webp": "webp"}.get(f.suffix.lower(), "jpeg"), base64.b64encode(f.read_bytes()).decode()) for f in files]
+    body = {"prompt": p, "duration": c["seconds"], "resolution": c["resolution"]}
+    if c["model"] == "reference":
+        body.update(image_urls=uri, aspect_ratio=c["aspect_ratio"])
+    else:
+        body["start_image_url"] = uri[0]
+        if len(uri) > 1:
+            body["end_image_url"] = uri[1]
+    r = call(f"{QUEUE}/{MODELS[c['model']]}", k, body)
+    if "status_url" not in r or "response_url" not in r:
+        die("unexpected answer: " + json.dumps(r)[:400])
+    r = {x: r.get(x) for x in ("request_id", "status_url", "response_url")}
+    (folder / "order.json").write_text(json.dumps({**r, "price": round(price(c), 2)}, indent=2))
+    print(f"ordered, ${price(c):.2f}. Next: clip.py fetch {folder}")
+
+
+def cmd_fetch(a):
+    folder = Path(a.folder)
+    if not (folder / "order.json").exists():
+        die("nothing ordered in this folder yet")
+    o, k, t0 = json.loads((folder / "order.json").read_text()), key(a), time.time()
+    while True:
+        s = call(o["status_url"], k)
+        if s.get("status") == "COMPLETED":
+            break
+        if s.get("status") not in ("IN_QUEUE", "IN_PROGRESS"):
+            die("the order failed: " + json.dumps(s)[:500])
+        if time.time() - t0 > a.minutes * 60:
+            print(f"still {s['status']}. Run fetch again later; the order keeps going.")
+            return
+        time.sleep(a.every)
+    if s.get("error"):
+        die("the order failed: " + str(s["error"])[:500])
+    r = call(o["response_url"], k)
+    v = (r.get("video") or {}).get("url")
+    if not v:
+        die("no video in the answer: " + json.dumps(r)[:500])
+    raw = folder / "clip_with_sound.mp4"
+    with urllib.request.urlopen(v, timeout=300) as i, open(raw, "wb") as f:     # no key here
+        while b := i.read(1 << 20):
+            f.write(b)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-an", "-c:v", "copy", str(folder / "clip.mp4")], check=True)
+    if r.get("draft_id"):
+        o.update(draft_id=r["draft_id"], draft_expires_at=r.get("draft_expires_at"))
+        (folder / "order.json").write_text(json.dumps(o, indent=2))
+        print("draft: the same take can be bought in 1080p for a short time (see draft_expires_at in order.json)")
+    print("got", folder / "clip.mp4")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for n, f in (("new", cmd_new), ("check", cmd_check), ("send", cmd_send), ("fetch", cmd_fetch)):
+        s = sub.add_parser(n)
+        s.add_argument("folder")
+        s.set_defaults(f=f)
+        if n in ("send", "fetch"):
+            s.add_argument("--key-file")
+            s.add_argument("--no-key", action="store_true")
+        if n == "send":
+            s.add_argument("--code", required=True)
+            s.add_argument("--again", action="store_true")
+        if n == "fetch":
+            s.add_argument("--minutes", type=float, default=9)
+            s.add_argument("--every", type=float, default=8)
+    a = ap.parse_args()
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

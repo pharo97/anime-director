@@ -1,0 +1,17 @@
+{
+  "name": "anime-director",
+  "owner": {
+    "name": "The Killing the Vibe team"
+  },
+  "metadata": {
+    "description": "Make 2D anime videos with AI as your animator."
+  },
+  "plugins": [
+    {
+      "name": "anime-director",
+      "source": "./plugins/anime-director",
+      "description": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, a confirm-before-you-pay step, continuity, editing and sound, plus a beginner tutorial.",
+      "category": "creative"
+    }
+  ]
+}

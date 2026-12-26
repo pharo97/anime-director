@@ -1,0 +1,38 @@
+{
+  "name": "anime-director",
+  "version": "1.0.0",
+  "description": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, a confirm-before-you-pay step, continuity, editing and sound, plus a beginner tutorial.",
+  "author": {
+    "name": "The Killing the Vibe team"
+  },
+  "homepage": "https://github.com/pharo97/anime-director",
+  "repository": "https://github.com/pharo97/anime-director",
+  "keywords": [
+    "anime",
+    "video",
+    "animation",
+    "storyboard",
+    "kling",
+    "directing"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Anime Director",
+    "shortDescription": "Make 2D anime videos with AI as your animator",
+    "longDescription": "Make 2D anime videos with an AI video model as your animator. Covers character sheets, mock-ups, research, shot direction, a confirm-before-you-pay step, continuity, editing and sound, plus a beginner tutorial.",
+    "developerName": "The Killing the Vibe team",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/pharo97/anime-director",
+    "defaultPrompt": [
+      "I'm new. Help me make my first anime scene.",
+      "Plan my next scene and show me the price first."
+    ],
+    "brandColor": "#C8102E",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
