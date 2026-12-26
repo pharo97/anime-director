@@ -1,6 +1,6 @@
 ---
 name: anime-director
-description: Plan, direct, order, check, cut and score 2D anime-style videos made with an AI video model (Kling through fal, or Kling's own app). Use this whenever someone wants to make an anime scene, episode, fight, AMV-style clip, manga-style animation or animated short, wants character sheets, mock-ups, storyboards or prompts for AI animation, or says their AI anime looks 3D, stiff, off-model or inconsistent, even if they never say "plugin" or "Kling". Also use it to continue, fix, edit or add sound to such a video.
+description: Plan, direct, order, check, cut and score 2D anime-style videos made with an AI video model (Kling through fal, or Kling's own app). Use this whenever someone wants to make an anime scene, episode, fight, AMV-style clip, manga-style animation or animated short, wants character sheets, mock-ups, storyboards or prompts for AI animation, or says their AI anime looks 3D, stiff, off-model or inconsistent, even if they never say "plugin" or "Kling". Also use it to continue, fix, edit or add sound to such a video, and to set up Anime Director (fal and ElevenLabs accounts, keys).
 ---
 
 # Anime director
@@ -17,6 +17,8 @@ If the user is new or unsure what to bring, use the `anime-tutorial` skill first
 ## The loop, for every scene
 
 Do these in order. Steps 1 to 5 are free or nearly free. Step 6 is where money goes.
+
+**First time with this plugin?** Tell the user early which accounts they need: **fal** for the clips and **ElevenLabs** for voices, sounds and music. Steps and where the keys go: `references/setup.md`. Keep planning meanwhile.
 
 0. **Intake, once per project.** Before the first scene, go through `assets/project-brief.md` with the user: mock-ups, faces, drawing style, colours, moods, movement, powers, places, nevers. Ask in small batches, not all at once. What they don't have, you research or draft for approval.
 1. **Story.** Get the scene in the user's own words. Write it back in a few lines: what happens, how it feels, what came just before, what comes just after. The user's story wins; offer ideas, don't slip them in.

@@ -6,7 +6,7 @@
 
 It comes from making a real seven-minute episode, *Killing the Vibe*. The picture above is a frame from it.
 
-**Install it:** [Claude](#install-in-claude) · [Codex](#install-in-codex) · [First scene](#make-your-first-scene)
+**Install it:** [Claude](#install-in-claude) · [Codex](#install-in-codex) · [Accounts you need](#get-these-two-accounts) · [First scene](#make-your-first-scene)
 
 ## Install in Claude
 
@@ -38,7 +38,16 @@ It comes from making a real seven-minute episode, *Killing the Vibe*. The pictur
    codex -m gpt-6.3-astra
    ```
 
+Codex may ask you to review the plugin's start-up hook. It only shows the setup message below, once. It reads no keys and sends nothing.
+
 Already in Codex? Type `/model` and pick **GPT-6.3 Astra**. It's OpenAI's newest Astra model as of December 2026. OpenAI calls it its most capable model yet for visual design. If it isn't in your list, update Codex, or use GPT-6.2 Sol. Which models you get depends on your plan.
+
+## Get these two accounts
+
+1. **fal** makes the video clips. Sign up at [fal.ai](https://fal.ai), add a little credit, then create a key at [fal.ai/dashboard/keys](https://fal.ai/dashboard/keys).
+2. **ElevenLabs** makes voices, sound effects and music. Sign up at [elevenlabs.io](https://elevenlabs.io), then create a key at [elevenlabs.io/app/developers/api-keys](https://elevenlabs.io/app/developers/api-keys).
+
+**Never paste a key into the chat.** Say "Help me set up Anime Director" and it shows you where the keys go. You can start planning before you have them.
 
 ## Make your first scene
 
@@ -124,7 +133,8 @@ The order is refused until all of this is right:
 - **Claude or Codex**
 - **A [fal](https://fal.ai) account** with some credit, to order clips. Or use Kling's own app and paste in the prompts.
 - **For the editing tools:** Python 3.8+, ffmpeg, and `pip install pillow numpy opencv-python-headless`
-- **Optional:** Firecrawl for research, ElevenLabs for voices and sound
+- **An [ElevenLabs](https://elevenlabs.io) account** for voices, sounds and music
+- **Optional:** Firecrawl for research
 
 An 8 second draft cost about $0.53 on fal in December 2026. Prices change, so check first.
 

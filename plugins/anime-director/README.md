@@ -4,6 +4,10 @@ Make 2D anime scenes with an AI video model as your animator, and Claude or Code
 
 **Install steps for Claude and Codex:** https://github.com/pharo97/anime-director
 
+## First
+
+Get a **fal** account with a little credit (fal.ai) for the clips, and an **ElevenLabs** account (elevenlabs.io) for voices, sounds and music. Never paste a key into the chat. Say "Help me set up Anime Director" for the steps.
+
 ## Start
 
 Say: **"I'm new. Help me make my first anime scene."**

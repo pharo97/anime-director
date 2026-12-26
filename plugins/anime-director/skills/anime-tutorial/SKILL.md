@@ -11,6 +11,8 @@ Teach by making something small, not by lecturing. One step at a time, short mes
 
 Say in two or three sentences: they are the writer and director, the video model is the animator, and good results come from what they bring. Then ask for their idea in a sentence or two, and which of these they already have: character drawings, a place, a video or anime with the feel they want, a song.
 
+In the same first message, tell them to get two accounts while you plan: **fal** (fal.ai, with a little credit) makes the clips, **ElevenLabs** (elevenlabs.io) makes voices, sounds and music. Keys never go into the chat. The steps are in `references/setup.md` of the `anime-director` skill.
+
 ## What to bring, best first
 
 When someone asks what you need, name all of these in short, faces and colours included. They get forgotten most and change the result most.
@@ -55,7 +57,8 @@ From here on, follow the `anime-director` skill.
 ## What it needs
 
 - **To make video:** an account with a service that runs the model, such as fal, with a little credit. The key goes into the environment settings or a private file, never into the chat. Without that, prompts and pictures can be pasted into Kling's own app.
-- **Optional:** Firecrawl for research, ElevenLabs for voices, effects and music.
+- **For sound:** an ElevenLabs account, for voices, effects and music.
+- **Optional:** Firecrawl for research.
 - **For the scripts:** a place where you can run commands, with ffmpeg and Python.
 - Be honest about it: you see frames but can't watch motion or hear sound, so their eyes and ears decide.
 

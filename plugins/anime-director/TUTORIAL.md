@@ -71,7 +71,8 @@ In December 2026, Kling 4.5 on fal cost $0.066 per second for a draft and $0.246
 
 - **Claude or Codex**, with this plugin added.
 - **A fal account** with a little credit, if your assistant should order clips for you. Or use Kling's own app and paste in what it prepares.
-- **Optional:** Firecrawl for research, ElevenLabs for voices, sounds and music.
+- **An ElevenLabs account** for voices, sounds and music.
+- **Optional:** Firecrawl for research.
 
 **Never paste a key or password into the chat.** Ask your assistant where it goes.
 

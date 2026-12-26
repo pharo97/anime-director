@@ -1,0 +1,13 @@
+{
+  "description": "Once after installing: tells the user which accounts to get (fal and ElevenLabs).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/welcome.sh\"", "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}
